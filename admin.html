@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex">
   <title>Mkulima Market Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bai+Jamjuree:wght@400;700&display=swap" rel="stylesheet">
   <style>
     :root {
       --bg: #04130f;
@@ -34,7 +37,7 @@
     html { scroll-behavior: smooth; background: var(--bg); }
     body {
       margin: 0; min-height: 100vh;
-      font-family: 'Segoe UI', system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+      font-family: 'Bai Jamjuree', sans-serif;
       font-size: 15px; line-height: 1.45;
       background: radial-gradient(1200px 600px at 80% -10%, rgba(16,185,129,0.12), transparent 60%), linear-gradient(160deg, var(--bg) 0%, var(--bg2) 100%) fixed;
       color: var(--ink);
@@ -537,7 +540,7 @@
     const plans = s.plans || {};
     const planTxt = ['free', 'biashara', 'agribusiness'].map((p) => p + ' ' + fmtN(plans[p])).join(' / ');
     const cards = [
-      ['Users', s.users, 'seller ' + fmtN(s.sellers) + ' / buyer ' + fmtN(s.buyers) + ' / transporter ' + fmtN(s.transporters), '#34d399'],
+      ['Users', s.users, 'seller ' + fmtN(s.sellers) + ' / buyer ' + fmtN(s.buyers) + ' + transporter ' + fmtN(s.transporters), '#34d399'],
       ['Listings', fmtN(s.activeListings) + ' <small>/ ' + fmtN(s.listings) + '</small>', 'active / all listings', '#2dd4bf'],
       ['Routes', s.routes, 'transporter routes', '#10b981'],
       ['Listing views', s.views, 'total page views', '#8af0c4'],
@@ -707,10 +710,8 @@
     const rows = state.ratings || [];
     $('ratingCount').textContent = rows.length + ' rating(s)';
     if (!rows.length) { setBox('ratingsBox', '<div class="empty">No ratings yet.</div>'); return; }
-    setBox('ratingsBox', '<div class="tw"><table class="stack"><thead><tr><th>Rated user</th><th>By</th><th>Stars</th><th>Comment</th><th>Date</th><th>Actions</th></tr></thead><tbody>' + rows.map((r) => {
-      const n = Math.max(0, Math.min(5, Math.round(num(r.stars))));
-      return '<tr>' + cell('Rated user', '<strong class="wrap-text">' + esc(r.ratee_name) + '</strong>') + cell('By', '<span class="wrap-text">' + esc(r.rater_name) + '</span>') +
-        cell('Stars', '<span style="color:var(--amber);letter-spacing:2px" aria-label="' + n + ' out of 5">' + '★'.repeat(n) + '<span style="color:var(--line2)">' + '★'.repeat(5 - n) + '</span></span>') +
+    setBox('ratingsBox', '<div class="tw"><table class="stack"><thead><tr><th>Rated user</th><th>Comment</th><th>Date</th><th>Actions</th></tr></thead><tbody>' + rows.map((r) =>
+        '<tr>' + cell('Rated user', '<strong class="wrap-text">' + esc(r.user_name) + '</strong><span class="sub">' + esc(r.user_email) + '</span>') +
         cell('Comment', r.comment ? '<span class="wrap-text">' + esc(r.comment) + '</span>' : '<span class="muted">no comment</span>') + cell('Date', esc(fmtDate(r.created_at))) +
         cell('Actions', '<button class="btn sm danger" type="button" data-act="del-rating" data-id="' + Number(r.id) + '">Delete rating</button>', 'nolabel') + '</tr>';
     }).join('') + '</tbody></table></div>');

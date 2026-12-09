@@ -92,7 +92,7 @@
 
   /* ---- notification wording ---- */
   var N = {
-    listing_view: ['{count} new view(s) on "{title}".', 'Mitazamo mipya {count} kwenye "{title}".', 'eye'],
+    listing_view: ['{count} new market insight(s) on "{title}".', 'Taarifa mpya za soko {count} kwenye "{title}".', 'eye'],
     listing_like: ['{count} thumbs up on "{title}".', 'Vidole gumba {count} juu kwenye "{title}".', 'up'],
     listing_dislike: ['{count} thumbs down on "{title}".', 'Vidole gumba {count} chini kwenye "{title}".', 'down'],
     listing_sold: ['"{title}" was marked sold out and removed from the marketplace.', '"{title}" imewekwa kuwa imeuzwa na kuondolewa sokoni.', 'check'],

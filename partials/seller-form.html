@@ -6,6 +6,12 @@
       <h1 id="sfTitle">Post a fresh produce listing</h1>
       <p id="formStatus" role="status" aria-live="polite"></p>
       <form id="sellerForm" class="stack-form">
+        <section class="ai-listing-helper" id="aiListingHelper">
+          <div class="ai-listing-head"><span class="ai-listing-icon">✨</span><div><h2 data-t="aiListH">Tell us what you want to list</h2><p data-t="aiListP">Describe the produce, grade, quantity, price and location in plain text.</p></div></div>
+          <label><span class="sr-only" data-t="aiListLabel">Listing description</span><textarea id="listingPrompt" rows="3" data-p="pAiList" placeholder="500 kg grade A bananas in Nyeri at 80 KSh per kg"></textarea></label>
+          <button class="btn ai" type="button" id="listingAssistantBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/></svg><span data-t="bFill">Fill listing fields</span></button>
+          <small class="hint" id="listingAssistantMsg"></small>
+        </section>
         <div class="two-col">
           <label>
             <span data-t="lTitle">Listing title</span>
@@ -29,7 +35,7 @@
         <div class="two-col">
           <label>
             <span data-t="lGrade">Grade</span>
-            <input type="text" name="grade" data-p="pGrade" placeholder="Grade A" maxlength="40">
+            <select name="grade" id="sfGrade"><option value="">Not specified</option><option value="A">A</option><option value="B">B</option><option value="C">C</option></select>
           </label>
           <label>
             <span data-t="lUnit">Packed in</span>
@@ -62,12 +68,11 @@
               <select name="status" id="sfStatus">
                 <option value="available" data-t="sAvail">Available</option>
                 <option value="almost_out" data-t="sAlmost">Almost out</option>
-                <option value="paused" data-t="sPaused">Paused</option>
                 <option value="sold" id="soldOpt" data-t="sSold">Sold out</option>
               </select>
               <span id="statusPrev" aria-hidden="true"></span>
             </div>
-            <small class="hint" data-t="hStatus">The colour follows your choice: green is available, yellow is almost out, grey is paused.</small>
+            <small class="hint" data-t="hStatus">Green is available; yellow is almost out. Use Delete listing to remove a sold or finished listing.</small>
           </label>
         </div>
         <p class="warn" id="soldWarn" role="alert" hidden data-t="soldWarn">Sold out removes this listing automatically when you save. It will no longer show to buyers.</p>
@@ -78,6 +83,17 @@
           </span>
           <textarea name="description" rows="4" data-p="pDesc" placeholder="Freshly harvested produce, suitable for wholesale buyers. Or fill in the details above and press Auto-write." maxlength="2000"></textarea>
           <small class="hint" data-t="hDesc">Auto-write uses only the details you entered. Check it before saving. Your draft is saved on this device as you type.</small>
+        </label>
+
+        <label>
+          <span data-t="lExpiry">Expiry</span>
+          <select name="expiryDays" id="sfExpiry">
+            <option value="1" data-t="ex1">1 day</option>
+            <option value="2" data-t="ex2">2 days</option>
+            <option value="7" data-t="ex7">7 days</option>
+            <option value="0" data-t="ex0">No expiry</option>
+          </select>
+          <small class="hint" id="expiryHint"></small>
         </label>
 
         <fieldset class="photos" id="photoBox">

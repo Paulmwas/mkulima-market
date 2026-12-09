@@ -17,6 +17,9 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'Plus Jakarta Sa
 :focus-visible{outline:3px solid var(--ring);outline-offset:2px;border-radius:8px}
 svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 
+/* Platform typography: Bai Jamjuree 400/700 */
+html,body,button,input,select,textarea{font-family:'Bai Jamjuree',sans-serif!important}
+
 /* Navbar */
 #sn{position:fixed;inset:0 0 auto;z-index:100;background:var(--nav);backdrop-filter:saturate(1.4) blur(14px);-webkit-backdrop-filter:saturate(1.4) blur(14px);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0px)}
 .sb{max-width:1280px;margin:0 auto;padding:0 20px;height:68px;display:flex;align-items:center;gap:20px}
@@ -37,6 +40,10 @@ html[data-theme=dark] .sl .ai-link[aria-current]{box-shadow:0 0 0 3px var(--g600
 .ib:hover{border-color:var(--g400);background:var(--g50)}
 html[data-theme=dark] .ib:hover{background:var(--g900)}
 .ib svg{width:18px;height:18px}
+.tools .inst{background:var(--g600);border-color:var(--g600);color:#fff;padding:0 14px}
+.tools .inst:hover{background:var(--g700);border-color:var(--g700);color:#fff}
+html[data-theme=dark] .tools .inst{background:var(--g500);border-color:var(--g500);color:#052014}
+html[data-theme=dark] .tools .inst:hover{background:var(--g400);border-color:var(--g400);color:#052014}
 #sth .sun{display:none}html[data-theme=dark] #sth .sun{display:block}html[data-theme=dark] #sth .moon{display:none}
 .tools .login{color:var(--ink);text-decoration:none;font-weight:700;padding:9px 16px;border-radius:999px;border:1px solid var(--g300)}
 .tools .login:hover{background:var(--g50)}
@@ -77,6 +84,9 @@ html[data-theme=dark] .bp-i.un{background:rgba(16,185,129,.1)}
 html[data-theme=dark] .bp-f{color:var(--g300)}
 #hb{display:none;background:none;border:1px solid var(--line);border-radius:12px;width:44px;height:44px;color:var(--ink);cursor:pointer;align-items:center;justify-content:center;margin-left:auto}
 .view{display:none;padding-top:calc(68px + env(safe-area-inset-top,0px))}.view.on{display:block}
+body.dashboard-active #sn{display:none}
+body.dashboard-active #v-dashboard{padding-top:0}
+body.dashboard-active{overflow:hidden}
 
 @media(max-width:1020px){
   .sl{display:none;position:absolute;top:100%;left:0;right:0;background:var(--bg);flex-direction:column;align-items:stretch;gap:4px;padding:12px 16px 20px;border-bottom:1px solid var(--line);margin:0;box-shadow:0 20px 40px rgb(14 32 24/.12)}

@@ -11,7 +11,7 @@
     a3h: "Pata usafiri", a3p: "Ona wasafirishaji na njia karibu na shamba lako.",
     a4h: "Uliza Mkulima AI", a4p: "Uliza kwa Kiingereza au Kiswahili. Majibu yanatoka kwenye matangazo halisi.",
     prH: "Mazao mapya kutoka sokoni", prP: "Bei za kuuliza zilizowekwa na wauzaji. Kila tangazo ni la muuzaji halisi wa Mkulima Market.", prAll: "Muulize AI apate zaidi",
-    empty: "Bado hakuna matangazo katika kundi hili.", emptySell: "Kuwa wa kwanza kuweka", emptyAi: "Uliza Mkulima AI",
+    empty: "Bado hakuna matangazo katika kundi hili.", emptySell: "Kua wa kwanza kuweka", emptyAi: "Uliza Mkulima AI", seeMore: "Ona matangazo zaidi",
     sH: "Mavuno yako yanastahili soko la haki.", sP: "Fikia wanunuzi nje ya kijiji chako. Weka ulicho nacho, weka bei yako na wanunuzi wakufikie.",
     s1: "Weka tangazo kwa dakika, kwa Kiingereza au Kiswahili", s2: "Auto-write huandika tangazo kutokana na maelezo yako", s3: "Sasisha akiba na bei wakati wowote kwenye dashibodi", s4: "Eneo kamili la shamba lako linabaki siri",
     sB: "Weka mazao yako", sB2: "Fungua akaunti bure",
@@ -33,7 +33,7 @@
     prcH: "Anza bure. Kua ukiwa tayari.", prcP: "Bei zilizopendekezwa za uzinduzi, zitajaribiwa na watumiaji halisi.",
     pf0: "Kwa wakulima wanaojaribu", pf1: "Kwa wafanyabiashara wa kila wiki", pf2: "Kwa vyama vya ushirika na kampuni",
     l5: "Hadi matangazo 5 yanayoendelea", img5: "Picha 5 kwa kila tangazo", aiAcc: "Mkulima AI na Auto-write", bp: "Wasifu wa msingi", pB1: "Anza bure", pop: "Maarufu zaidi", mo: " / mwezi",
-    ev1: "Kila kitu kwenye Free", l25: "Hadi matangazo 25 yanayoendelea", img15: "Picha 15 kwa kila tangazo", stats: "Takwimu za mitazamo na maswali (imepangwa)", pB2: "Chagua Biashara",
+    ev1: "Kila kitu kwenye Free", l25: "Hadi matangazo 25 yanayoendelea", img15: "Picha 15 kwa kila tangazo", stats: "Taarifa za soko na takwimu za maswali", pB2: "Chagua Biashara",
     ev2: "Kila kitu kwenye Biashara", unl: "Matangazo bila kikomo", imgU: "Picha bila kikomo", care: "Huduma maalum kwa wateja", team: "Akaunti za timu (imepangwa)", pB3: "Wasiliana nasi",
     adH: "Tangaza shamba au biashara yako", adP: "Weka mazao, pembejeo au huduma zako mbele ya wakulima, wafanyabiashara na wasafirishaji kote Kenya. Chagua aina uone mfano.",
     ad1: "Tangazo lililodhaminiwa", ad1s: "Tangazo lako juu ya matokeo ya utafutaji na makundi", ad2: "Tangazo la ukurasa wa mbele", ad2s: "Bango linaloonwa na kila mgeni sokoni", ad3: "Mshirika maalum", ad3s: "Wasifu maalum kwa wauzaji wa pembejeo, vyama na maduka ya kilimo",
@@ -154,27 +154,29 @@
   var I_EYE = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>';
   var I_UP = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10v11H3V10zM7 10l4-8a3 3 0 0 1 3 3v4h6a2 2 0 0 1 2 2.3l-1.4 8A2 2 0 0 1 18.6 21H7"/></svg>';
   var I_DOWN = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 14V3h4v11zM17 14l-4 8a3 3 0 0 1-3-3v-4H4a2 2 0 0 1-2-2.3l1.4-8A2 2 0 0 1 5.4 3H17"/></svg>';
-  function stat(icon, n, text) {
-    n = Number(n || 0);
-    return '<span class="cs">' + icon + '<b aria-hidden="true">' + n.toLocaleString('en-KE') + '</b><span class="sr">' + esc(text(n)) + '</span></span>';
+  function stat(icon, l, vote) {
+    var n = Number(vote === 1 ? l.likes || 0 : l.dislikes || 0);
+    var label = vote === 1 ? L(n + ' thumbs up', 'vidole gumba ' + n + ' juu') : L(n + ' thumbs down', 'vidole gumba ' + n + ' chini');
+    var owner = MK.me && Number(MK.me.id) === Number(l.seller_id);
+    return '<button type="button" class="home-vote" data-vote="' + vote + '" aria-pressed="' + (Number(l.my_vote || 0) === vote) + '" aria-label="' + esc(label) + '"' + (owner ? ' disabled title="' + esc(L('You cannot vote on your own listing', 'Huwezi kupigia kura tangazo lako mwenyewe')) + '"' : '') + '>' + icon + '<b aria-hidden="true">' + n.toLocaleString('en-KE') + '</b></button>';
   }
 
   function card(l) {
     var photo = l.image_id ? '/api/listing-images/' + Number(l.image_id) : '/assets/images/landing/' + imgFor(l.commodity + ' ' + l.title) + '-sm.webp';
-    return '<a class="card" href="#/listing/' + Number(l.id) + '">' +
+    var grade = String(l.grade || '').trim().replace(/^(?:Grade\s*)+/i, '').replace(/^(?:Daraja\s*)+/i, '').replace(/\s+/g, ' ').trim();
+    return '<article class="card" data-id="' + Number(l.id) + '">' +
       '<div class="im"><img src="' + photo + '" alt="" loading="lazy" width="480" height="360">' +
       '<span class="stp">' + MK.statusPill(l.status) + '</span>' +
       (l.is_demo ? '<span class="badge demo">Demo</span>' : '') + '</div>' +
       '<div class="b">' + (l.sponsored ? '<span class="spon">' + L('Sponsored', 'Imedhaminiwa') + '</span>' : '') + '<h3>' + esc(l.title) + '</h3>' +
       '<div class="price">' + money(l.price_per_kg) + ' <small>/ kg, ' + L('asking', 'bei ya kuuliza') + '</small></div>' +
       '<div class="meta"><span>' + box + Number(l.quantity_kg).toLocaleString('en-KE') + ' kg</span><span>' + pin + esc(l.area || '-') + '</span></div>' +
-      '<div class="seller"><span class="sn">' + esc(l.seller_name) + (l.seller_verified ? ' ' + MK.verified() : '') + (l.grade ? ', ' + L('Grade ', 'Daraja ') + esc(l.grade) : '') + '</span>' +
+      '<div class="seller"><span class="sn">' + esc(l.seller_name) + (l.seller_verified ? ' ' + MK.verified() : '') + (grade ? ', ' + L('Grade ', 'Daraja ') + esc(grade) : '') + '</span>' +
       '<span class="cstats">' +
-        stat(I_EYE, l.views, function (n) { return L(n + ' views', 'mitazamo ' + n); }) +
-        stat(I_UP, l.likes, function (n) { return L(n + ' thumbs up', 'vidole gumba ' + n + ' juu'); }) +
-        stat(I_DOWN, l.dislikes, function (n) { return L(n + ' thumbs down', 'vidole gumba ' + n + ' chini'); }) +
+        stat(I_UP, l, 1) + stat(I_DOWN, l, -1) +
       '</span></div>' +
-      '</div></a>';
+      '<a class="view-listing" href="#/listing/' + Number(l.id) + '"><span>' + esc(L('View listing', 'Fungua tangazo')) + '</span><svg class="ic" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>' +
+      '</div></article>';
   }
 
   /* ---------- Sponsored adverts strip (only real, admin-approved adverts) ---------- */
@@ -212,7 +214,7 @@
     if (!loaded) { $('rail').innerHTML = '<div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div>'; $('empty').hidden = true; return; }
     var c = catBy(cat), re = c[3];
     var list = items.filter(function (l) { return re.test(l.commodity + ' ' + l.title); });
-    $('rail').innerHTML = list.slice(0, 8).map(card).join('');
+    $('rail').innerHTML = list.slice(0, 6).map(card).join('');
     $('empty').hidden = list.length > 0;
     $('catNow').textContent = cat === 'all'
       ? L(list.length + ' listings', 'Matangazo ' + list.length)
@@ -220,13 +222,9 @@
   }
 
   function chips() {
-    var one = function (hidden) {
-      return CATS.map(function (c) {
-        return '<button type="button" data-c="' + c[0] + '" aria-pressed="' + (cat === c[0]) + '"' + (hidden ? ' tabindex="-1"' : '') + ' style="--c:' + c[4] + '"><i></i>' + esc(lang === 'sw' ? c[2] : c[1]) + '</button>';
-      }).join('');
-    };
-    // Two copies make the loop seamless; the second is hidden from assistive tech.
-    $('cats').innerHTML = '<span style="display:contents">' + one(false) + '</span><span aria-hidden="true" style="display:contents">' + one(true) + '</span>';
+    $('cats').innerHTML = CATS.map(function (c) {
+      return '<button type="button" data-c="' + c[0] + '" aria-pressed="' + (cat === c[0]) + '" style="--c:' + c[4] + '"><i></i>' + esc(lang === 'sw' ? c[2] : c[1]) + '</button>';
+    }).join('');
   }
 
   function loadListings(q, place) {
@@ -237,6 +235,22 @@
       loaded = true; render();
     }).catch(function () { items = []; loaded = true; render(); });
   }
+
+  $('rail').addEventListener('click', function (e) {
+    var b = e.target.closest('button.home-vote'); if (!b || b.disabled) return;
+    var card = b.closest('.card'), id = Number(card && card.dataset.id), vote = Number(b.dataset.vote);
+    if (!id || ![1, -1].includes(vote)) return;
+    var buttons = card.querySelectorAll('button.home-vote'); buttons.forEach(function (x) { x.disabled = true; });
+    MK.api('POST', '/api/listings/' + id + '/vote', { vote: vote }, { quiet: true }).then(function (r) {
+      var up = card.querySelector('[data-vote="1"]'), down = card.querySelector('[data-vote="-1"]');
+      [[up, r.likes, 1], [down, r.dislikes, -1]].forEach(function (x) {
+        x[0].querySelector('b').textContent = Number(x[1] || 0).toLocaleString('en-KE');
+        x[0].setAttribute('aria-pressed', String(r.my_vote === x[2]));
+        x[0].setAttribute('aria-label', x[2] === 1 ? L(x[1] + ' thumbs up', 'vidole gumba ' + x[1] + ' juu') : L(x[1] + ' thumbs down', 'vidole gumba ' + x[1] + ' chini'));
+      });
+    }).catch(function (err) { MK.toast(err.message || L('Your vote could not be saved.', 'Kura yako haikuweza kuhifadhiwa.')); })
+      .then(function () { buttons.forEach(function (x) { if (!x.hasAttribute('title')) x.disabled = false; }); });
+  });
 
   /* ---------- Ask Mkulima: sample chats ---------- */
   var CHATS = {
@@ -299,8 +313,8 @@
   var ad = 'listing';
   function adPreview() {
     var S = '<span class="spon">' + L('Sponsored', 'Imedhaminiwa') + '</span>', h = '';
-    if (ad === 'listing') h = '<div class="pv"><img src="/assets/images/landing/maize-sm.webp" alt=""><div class="pvb">' + S + '<b>' + L('Dry maize, 90 kg bags', 'Mahindi makavu, magunia ya kg 90') + '</b><span class="pp">KSh 42 <small>/ kg</small></span><small>' + L('Your Farm Ltd, Eldoret', 'Shamba Lako Ltd, Eldoret') + '</small></div></div>';
-    else if (ad === 'banner') h = '<div class="pv banner"><img src="/assets/images/landing/tea-farm-sm.webp" alt=""><div class="pvb">' + S + '<b>' + L('Certified seed for the long rains', 'Mbegu bora kwa mvua za masika') + '</b><small>' + L('Your agrovet name and offer here', 'Jina la duka lako na ofa hapa') + '</small><span class="cta">' + L('See offer', 'Ona ofa') + '</span></div></div>';
+    if (ad === 'listing') h = '<div class="pv"><img src="/assets/images/landing/maize-sm.webp" alt=""><div class="pvb>' + S + '<b>' + L('Dry maize, 90 kg bags', 'Mahindi makavu, magunia ya kg 90') + '</b><span class="pp">KSh 42 <small>/ kg</small></span><small>' + L('Your Farm Ltd, Eldoret', 'Shamba Lako Ltd, Eldoret') + '</small></div></div>';
+    else if (ad === 'banner') h = '<div class="pv banner"><img src="/assets/images/landing/tea-farm-sm.webp" alt=""><div class="pvb>' + S + '<b>' + L('Certified seed for the long rains', 'Mbegu bora kwa mvua za masika') + '</b><small>' + L('Your agrovet name and offer here', 'Jina la duka lako na ofa hapa') + '</small><span class="cta">' + L('See offer', 'Ona ofa') + '</span></div></div>';
     else h = '<div class="pv spot"><span class="lg"><svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/></svg></span>' + S + '<b style="display:block;margin-top:6px">' + L('Your Co-operative', 'Chama Chako cha Ushirika') + '</b><small>' + L('Buying avocados from 1,200 members in Murang\'a', 'Kununua parachichi kutoka kwa wanachama 1,200 Murang\'a') + '</small></div>';
     $('adPrev').innerHTML = h;
   }
@@ -383,8 +397,13 @@
   $('cats').onclick = function (e) { var b = e.target.closest('button'); if (b) { cat = b.dataset.c; chips(); render(); } };
   $('sf').onsubmit = function (e) {
     e.preventDefault();
+    var q = $('q').value.trim(), place = $('loc').value.trim();
     cat = 'all'; chips();
-    loadListings($('q').value.trim(), $('loc').value.trim()).then(function () { $('produce').scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' }); });
+    var params = [];
+    if (q) params.push('q=' + encodeURIComponent(q));
+    if (place) params.push('place=' + encodeURIComponent(place));
+    location.hash = '#/produce' + (params.length ? '?' + params.join('&') : '');
+    loadListings(q, place).then(function () { $('produce').scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' }); });
   };
   root.querySelectorAll('[data-q]').forEach(function (b) {
     b.onclick = function () { $('q').value = b.textContent; $('loc').value = ''; $('sf').requestSubmit(); };
@@ -402,4 +421,10 @@
   loadListings('');
   loadAdverts();
   credits();
+
+  var initialParams = new URLSearchParams(location.hash.indexOf('?') > -1 ? location.hash.slice(location.hash.indexOf('?') + 1) : '');
+  var initialQ = initialParams.get('q') || '';
+  var initialPlace = initialParams.get('place') || '';
+  if (initialQ) $('q').value = initialQ;
+  if (initialPlace) $('loc').value = initialPlace;
 })(window.__r.home);

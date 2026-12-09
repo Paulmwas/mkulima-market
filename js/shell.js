@@ -1,24 +1,24 @@
 /* Navbar, router, language, theme, sign-in state and notifications. Views live in shadow roots (window.__r, built by main.js). */
 (function () {
   var $ = function (i) { return document.getElementById(i); };
-  var SW = { home: "Mwanzo", produce: "Sokoni", map: "Ramani", pricing: "Bei", faq: "Maswali", ai: "Uliza Mkulima", login: "Ingia", dashboard: "Dashibodi" };
+  var SW = { home: "Mwanzo", produce: "Sokoni", map: "Ramani", pricing: "Bei", faq: "Maswali", ai: "Uliza Mkulima", login: "Ingia", dashboard: "Dashibodi", download: "Pakua programu" };
   var EN = {};
   var lang = "en";
   // route key -> [view, element id to scroll to ("top" = page top)]
   var R = {
-    home: ["home", "top"], project: ["home", "top"], produce: ["home", "produce"], pricing: ["home", "pricing"], faq: ["home", "faq"],
+    home: ["home", "top"], marketplace: ["marketplace", "top"], project: ["home", "top"], produce: ["marketplace", "top"], pricing: ["home", "pricing"], faq: ["home", "faq"],
     map: ["map", "top"], ai: ["ai", "top"], market: ["ai", "intel"],
     auth: ["auth", "top"], login: ["auth", "top"], signup: ["auth", "top"],
     dashboard: ["dashboard", "top"], "seller-form": ["seller-form", "top"], "transporter-form": ["transporter-form", "top"],
     profile: ["profile", "top"], listing: ["listing", "top"]
   };
   // which nav item to highlight for each route
-  var NAV = { home: "home", project: "home", produce: "produce", listing: "produce", pricing: "pricing", faq: "faq", map: "map", ai: "ai", market: "ai", auth: "login", login: "login", signup: "login", dashboard: "dashboard", "seller-form": "dashboard", "transporter-form": "dashboard", profile: "profile" };
+  var NAV = { home: "home", marketplace: "produce", project: "home", produce: "produce", listing: "produce", pricing: "pricing", faq: "faq", map: "map", ai: "ai", market: "ai", auth: "login", login: "login", signup: "login", dashboard: "dashboard", "seller-form": "dashboard", "transporter-form": "dashboard", profile: "profile" };
   // Pages that need a signed-in user. #/profile/<id> (someone else's profile) is public.
   function needsLogin(k, parts) { return k === "dashboard" || k === "seller-form" || k === "transporter-form" || (k === "profile" && !parts[1]); }
 
   function label(a) { return a.querySelector("[data-lbl]") || a; }
-  document.querySelectorAll("#sn a[data-k]:not(.me)").forEach(function (a) { EN[a.dataset.k] = label(a).textContent; });
+  document.querySelectorAll("#sn [data-k]:not(.me)").forEach(function (a) { EN[a.dataset.k] = label(a).textContent; });
 
   function setActive(k) {
     document.querySelectorAll("#sn a[data-k]").forEach(function (a) {
@@ -54,6 +54,7 @@
   var view = "home";
   function show(k) {
     view = R[k][0];
+    document.body.classList.toggle("dashboard-active", view === "dashboard");
     var s = R[k][1];
     document.querySelectorAll(".view").forEach(function (e) { e.classList.toggle("on", e.id == "v-" + view); });
     setActive(NAV[k] || "");

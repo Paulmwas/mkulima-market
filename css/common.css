@@ -39,3 +39,5 @@
 .skel{border-radius:14px;background:linear-gradient(90deg,var(--line) 25%,var(--surf2,var(--soft,var(--line))) 50%,var(--line) 75%);background-size:200% 100%;animation:skel 1.3s linear infinite;min-height:84px}
 @keyframes skel{to{background-position:-200% 0}}
 @media(prefers-reduced-motion:reduce){.skel{animation:none}}
+/* Platform-wide shadow-root typography */
+:host,:host *{font-family:'Bai Jamjuree',sans-serif!important}

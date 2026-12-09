@@ -30,6 +30,7 @@ module.exports = defineConfig({
     env: {
       PORT: String(PORT),
       DB_PATH: 'tests/.tmp/test.db',
+      DATABASE_URL: '',
       SESSION_SECRET: 'playwright-test-secret',
       ADMIN_EMAIL: 'admin@test.local',
       ADMIN_PASSWORD: 'TestAdmin-Password-1',

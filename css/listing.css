@@ -89,18 +89,6 @@ button,select{font-family:inherit}
 .facts dt{color:var(--mute);font-size:13px;font-weight:600}
 .facts dd{margin:0;font-weight:700;overflow-wrap:anywhere}
 .desc{margin:0;white-space:pre-line;overflow-wrap:anywhere;color:var(--ink)}
-.eng{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
-.views{display:inline-flex;align-items:center;gap:7px;color:var(--mute);font-weight:700;font-size:14.5px;margin-right:6px}
-.views svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.note{margin:0;color:var(--mute);font-size:14px}
-
-/* seller */
-.seller{display:flex;gap:14px;align-items:center;flex-wrap:wrap;background:var(--surf2);border:1px solid var(--line);border-radius:18px;padding:14px}
-.seller .av{width:52px;height:52px;border-radius:16px;background:linear-gradient(135deg,var(--g600),var(--g800));color:#fff;font:700 20px var(--fh);display:grid;place-items:center;flex:none}
-.seller .who{flex:1 1 160px;min-width:0;display:grid;gap:2px}
-.seller .who a{display:inline-flex;align-items:center;gap:5px;color:var(--ink);font-size:17px;overflow-wrap:anywhere}
-.seller .who small{color:var(--mute);font-weight:600}
-.links{display:flex;flex-wrap:wrap;gap:10px}
 
 /* owner bar */
 .owner{background:var(--surf);border:1.5px solid var(--g400);border-radius:18px;padding:16px;margin:0 0 18px;display:grid;gap:12px;box-shadow:var(--shadow)}
@@ -111,3 +99,5 @@ button,select{font-family:inherit}
 .confirm{border:1.5px solid var(--danger-line);background:var(--danger-bg);border-radius:14px;padding:14px;display:grid;gap:10px}
 .confirm p{margin:0;font-weight:600;color:var(--ink)}
 .confirm .row{align-items:center}
+
+/* Listing-detail engagement styles remain below */

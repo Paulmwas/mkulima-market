@@ -24,7 +24,7 @@ en: {
   eNoMic: "No microphone was found on this device. You can upload an audio file instead.", eMicFail: "The microphone could not be started. Try again or upload an audio file.",
   eAudRead: "That audio could not be read. Try a WAV, MP3, OGG or AAC file.", eAudLong: "Audio is limited to 60 seconds. Record or choose a shorter clip.", eAudBig: "That audio file is too large. Choose a clip of 60 seconds or less.", eAudEmpty: "No sound was recorded. Try again.",
   wrapImg: "[image attached]", wrapAud: "[voice message]",
-  miH: "Market insights", miP: "What sellers on Mkulima Market are asking for their produce right now.",
+  miH: "Market insights", miP: "What sellers on Mkulima Market are asking for their produce right now.", scopeLabel: "Market view", scopeFree: "Free: overall market view", scopeBiz: "Biashara: specific market view", scopeAgri: "Agribusiness: full market insights", scopeAll: "All commodities",
   basis1: "Based on 1 live listing", basisN: "Based on {n} live listings", upd: "updated", loadingI: "Loading market insights",
   kL: "Active listings", kC: "Commodities", kS: "Sellers", kK: "Total quantity (kg)",
   chH: "Average asking price by commodity (KSh per kg)", chSub: "Bar = average. Line = lowest to highest asking price.", chAria: "Bar chart of average asking price per kg by commodity",
@@ -56,7 +56,7 @@ sw: {
   eNoMic: "Hakuna maikrofoni kwenye kifaa hiki. Unaweza kupakia faili ya sauti.", eMicFail: "Maikrofoni haikuweza kuwashwa. Jaribu tena au pakia faili ya sauti.",
   eAudRead: "Sauti hiyo haikusomeka. Jaribu faili ya WAV, MP3, OGG au AAC.", eAudLong: "Sauti ni sekunde 60 tu. Rekodi au chagua klipu fupi zaidi.", eAudBig: "Faili hiyo ya sauti ni kubwa mno. Chagua klipu ya sekunde 60 au chini.", eAudEmpty: "Hakuna sauti iliyorekodiwa. Jaribu tena.",
   wrapImg: "[image attached]", wrapAud: "[voice message]",
-  miH: "Taarifa za soko", miP: "Bei ambazo wauzaji wa Mkulima Market wanauliza kwa mazao yao sasa hivi.",
+  miH: "Taarifa za soko", miP: "Bei ambazo wauzaji wa Mkulima Market wanauliza kwa mazao yao sasa hivi.", scopeLabel: "Tazama soko", scopeFree: "Bure: mtazamo wa soko lote", scopeBiz: "Biashara: tazama zao fulani", scopeAgri: "Agribusiness: taarifa kamili za soko", scopeAll: "Mazao yote",
   basis1: "Kulingana na tangazo 1 hai", basisN: "Kulingana na matangazo {n} hai", upd: "imesasishwa", loadingI: "Inapakia taarifa za soko",
   kL: "Matangazo hai", kC: "Aina za mazao", kS: "Wauzaji", kK: "Jumla ya kiasi (kg)",
   chH: "Wastani wa bei ya kuuliza kwa zao (KSh kwa kg)", chSub: "Kipau = wastani. Mstari = bei ya chini hadi ya juu.", chAria: "Chati ya wastani wa bei ya kuuliza kwa kg kwa kila zao",
@@ -409,7 +409,7 @@ function listings() {
 }
 
 /* ---------- market insights (live asking prices only) ---------- */
-var MI = { state: "load", data: null, at: 0, sort: { k: "listings", d: -1 } };
+var MI = { state: "load", data: null, at: 0, scope: "all", sort: { k: "listings", d: -1 } };
 var COLS = [["commodity", "tCom", 0], ["listings", "tLis", 1], ["sellers", "tSel", 1], ["avgPrice", "tAvg", 1], ["medianPrice", "tMed", 1], ["minPrice", "tRange", 1], ["totalKg", "tKg", 1]];
 function loadMI() {
   MI.state = MI.data ? "ok" : "load"; if (!MI.data) renderMI();
@@ -422,7 +422,19 @@ function skeleton() {
 }
 function kpi(icon, label, val) { return '<div class="kpi"><span class="ki">' + ICON[icon] + '</span><div><div class="kv">' + esc(val) + '</div><div class="kl">' + esc(label) + "</div></div></div>"; }
 function renderMI() {
-  var body = $("miBody"), basis = $("miBasis"), d = MI.data;
+  var body = $("miBody"), basis = $("miBasis"), d = scopedData(MI.data);
+  var scope = $("miScope"), scopeSelect = $("miScopeSelect");
+  if (scope && scopeSelect && d) {
+    var plan = insightPlan();
+    scope.hidden = plan !== "biashara";
+    scope.querySelector("label").textContent = scopeInfo();
+    if (plan === "biashara") {
+      var cur = scopeSelect.value || MI.scope, cs = MI.data.commodities || [];
+      scopeSelect.innerHTML = '<option value="all">' + esc(T("scopeAll")) + '</option>' + cs.map(function (c) { return '<option value="' + esc(c.key) + '">' + esc(c.commodity) + '</option>'; }).join("");
+      scopeSelect.value = MI.scope === "all" || cs.some(function (c) { return c.key === cur; }) ? cur : "all";
+      scopeSelect.onchange = function () { MI.scope = scopeSelect.value; renderMI(); };
+    }
+  }
   body.setAttribute("aria-busy", MI.state === "load" ? "true" : "false");
   if (MI.state === "load") { basis.textContent = ""; body.innerHTML = skeleton(); return; }
   if (MI.state === "err") {
@@ -438,7 +450,7 @@ function renderMI() {
     return;
   }
   var when = new Date(d.generatedAt), n = Number(t.listings);
-  basis.textContent = (n === 1 ? T("basis1") : T("basisN").replace("{n}", fmt(n, 0))) + ", " + T("upd") + " " + (isNaN(when) ? "" : when.toLocaleTimeString(NL(), { hour: "2-digit", minute: "2-digit" }));
+  basis.textContent = scopeInfo() + " · " + (n === 1 ? T("basis1") : T("basisN").replace("{n}", fmt(n, 0))) + ", " + T("upd") + " " + (isNaN(when) ? "" : when.toLocaleTimeString(NL(), { hour: "2-digit", minute: "2-digit" }));
   var h = '<div class="kpis">' + kpi("list", T("kL"), fmt(t.listings, 0)) + kpi("leaf", T("kC"), fmt(t.commodities, 0)) + kpi("users", T("kS"), fmt(t.sellers, 0)) + kpi("scale", T("kK"), fmt(t.totalKg, 0)) + "</div>";
   h += '<div class="mi-grid"><section class="card" aria-labelledby="chH"><h3 id="chH">' + esc(T("chH")) + '</h3><p class="m sm">' + esc(T("chSub")) + "</p>" + barChart(cs) + "</section>";
   h += '<section class="card" aria-labelledby="arH"><h3 id="arH">' + esc(T("arH")) + '</h3><p class="m sm">' + esc(T("arSub")) + "</p>" + areaList(d.areas || []) + "</section></div>";
@@ -535,5 +547,24 @@ function text() {
 }
 $("series").onchange = chart;
 $("lg").onclick = function () { lang = lang == "en" ? "sw" : "en"; text(); };
+function insightPlan() {
+  var p = window.MK && MK.me && String(MK.me.plan || "free").toLowerCase();
+  return p === "agribusiness" ? "agribusiness" : p === "biashara" ? "biashara" : "free";
+}
+function scopeInfo() {
+  var p = insightPlan(); return p === "agribusiness" ? T("scopeAgri") : p === "biashara" ? T("scopeBiz") : T("scopeFree");
+}
+function scopedData(d) {
+  if (!d) return d;
+  var plan = insightPlan();
+  if (plan === "biashara" && MI.scope !== "all") {
+    var cs = (d.commodities || []).filter(function (c) { return c.key === MI.scope || c.commodity === MI.scope; });
+    var listings = cs.reduce(function (n, c) { return n + c.listings; }, 0);
+    var sellers = cs.reduce(function (n, c) { return n + c.sellers; }, 0);
+    var kg = cs.reduce(function (n, c) { return n + c.totalKg; }, 0);
+    return Object.assign({}, d, { commodities: cs, totals: { listings: listings, commodities: cs.length, sellers: sellers, totalKg: kg }, areas: d.areas || [] });
+  }
+  return d;
+}
 text(); grow(); loadMI();
 })(window.__r.ai);

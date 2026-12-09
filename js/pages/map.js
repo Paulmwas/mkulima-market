@@ -345,7 +345,8 @@
 
   /* ---------- transporters section ---------- */
   function vehicleOpts() {
-    var f = $('vehicleFilter'), cur = f.value, seen = {}, vs = [];
+    var f = $('vehicleFilter'), cur = f.value, seen = {}, vs = ['Bodaboda', 'Tuk-tuk'];
+    ['Bodaboda', 'Tuk-tuk'].forEach(function (v) { seen[v.toLowerCase()] = 1; });
     routesAll.forEach(function (x) { var v = String(x.r.vehicle || '').trim(), k = v.toLowerCase(); if (v && !seen[k]) { seen[k] = 1; vs.push(v); } });
     vs.sort();
     f.innerHTML = '<option value="">' + MK.esc(T('allV')) + '</option>' + vs.map(function (v) { return '<option value="' + MK.esc(v.toLowerCase()) + '">' + MK.esc(v) + '</option>'; }).join('');
@@ -394,6 +395,7 @@
   }
   $('transporterSearch').addEventListener('input', renderTransporters);
   $('vehicleFilter').addEventListener('change', renderTransporters);
+  $('transporterSearchForm').addEventListener('submit', function (e) { e.preventDefault(); renderTransporters(); });
   $('transporterList').addEventListener('click', function (e) {
     var b = e.target.closest('[data-q]'); if (!b) return;
     var id = b.dataset.q, s = qstate[id] = qstate[id] || {}; s.open = !s.open; renderTransporters();

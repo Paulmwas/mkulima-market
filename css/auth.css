@@ -2,7 +2,7 @@
 :host{
   --g50:#f1f8f3;--g100:#dcefe1;--g200:#bcdec7;--g300:#8fc6a4;--g400:#60a77e;--g500:#3e8b61;--g600:#2d6e4c;--g700:#24583e;--g800:#1e4733;--g900:#173426;--g950:#0e2018;
   --bg:#fff;--surf:#fff;--field:var(--g50);--ink:var(--g950);--mute:#4a6656;--line:var(--g100);--err:#b42318;--err1:#fdecea;
-  display:block;background:var(--bg);color:var(--ink);font:500 17px/1.6 'Plus Jakarta Sans',system-ui,sans-serif;color-scheme:light
+  display:block;background:var(--bg);color:var(--ink);font:400 17px/1.6 'Bai Jamjuree',sans-serif;color-scheme:light
 }
 @media(prefers-color-scheme:dark){:host(:not([data-theme="light"])){--bg:#0e2018;--surf:#173426;--field:#132b20;--ink:#f1f8f3;--mute:#a9c9b5;--line:#24583e;--err:#ffb4ab;--err1:#3b1512;color-scheme:dark}}
 :host([data-theme="dark"]){--bg:#0e2018;--surf:#173426;--field:#132b20;--ink:#f1f8f3;--mute:#a9c9b5;--line:#24583e;--err:#ffb4ab;--err1:#3b1512;color-scheme:dark}
@@ -22,23 +22,23 @@ svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-lin
 @keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 h1{margin:0 0 8px;font:700 clamp(34px,4vw,46px)/1.05 'Bricolage Grotesque','Plus Jakarta Sans',sans-serif;letter-spacing:-.03em;color:var(--ink)}
 .muted{margin:0 0 28px;color:var(--mute)}
-.role-grid{display:grid;gap:10px;margin:0 0 24px}
-.role-card{display:flex;align-items:center;gap:14px;text-align:left;border:1.5px solid var(--line);background:var(--surf);border-radius:18px;padding:14px 16px;font:inherit;color:var(--ink);cursor:pointer;transition:border-color .2s,background .2s,box-shadow .2s}
+.role-grid{display:grid;gap:8px;margin:0 0 24px}
+.role-card{display:flex;align-items:center;gap:8px;text-align:left;border:1.5px solid var(--line);background:var(--surf);border-radius:18px;padding:8px 10px;font:inherit;color:var(--ink);cursor:pointer;transition:border-color .2s,background .2s,box-shadow .2s}
 .role-card:hover{border-color:var(--g300)}
 .role-card[aria-checked="true"]{border-color:var(--g600);background:var(--g50);box-shadow:0 0 0 3px var(--g100)}
 :host([data-theme="dark"]) .role-card[aria-checked="true"]{background:var(--g900);box-shadow:0 0 0 3px var(--g800)}
-.role-icon{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:var(--g100);color:var(--g700);flex:none;transition:background .2s,color .2s}
+.role-icon{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:var(--g100);color:var(--g700);flex:none;transition:background .2s,color .2s;font-size:18px}
 .role-card[aria-checked="true"] .role-icon{background:var(--g600);color:#fff}
 .role-icon svg{width:22px;height:22px}
 .role-txt{display:grid;flex:1}
-.role-txt b{font-size:16px}
-.role-txt small{font-size:14px;color:var(--mute)}
-.radio{width:20px;height:20px;border-radius:50%;border:2px solid var(--g300);flex:none;transition:border-width .2s,border-color .2s}
-.role-card[aria-checked="true"] .radio{border:6px solid var(--g600)}
+.role-txt b{font-size:15px}
+.role-txt small{font-size:12.5px;line-height:1.25;color:var(--mute)}
+.radio{width:18px;height:18px;border-radius:50%;border:2px solid var(--g300);flex:none;transition:border-width .2s,border-color .2s}
+.role-card[aria-checked="true"] .radio{border-width:5px;solid var(--g600)}
 .auth-form{display:flex;flex-direction:column;gap:16px}
 .two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 .auth-form label{display:flex;flex-direction:column;gap:7px;font-weight:700;font-size:14px;color:var(--ink)}
-.auth-form input{width:100%;border:1.5px solid var(--line);background:var(--field);color:var(--ink);border-radius:14px;padding:14px 15px;font:600 16px 'Plus Jakarta Sans',sans-serif;outline:0;transition:border-color .2s,box-shadow .2s,background .2s}
+.auth-form input{width:100%;border:1.5px solid var(--line);background:var(--field);color:var(--ink);border-radius:14px;padding:14px 15px;font:600 16px 'Plus Jakarta Sans',sans-serif;outline:0;transition:border-color .2s,box-shadow .2s,background .2s;font-family:'Bai Jamjuree',sans-serif;font-weight:400}
 .auth-form input::placeholder{color:var(--mute);opacity:.75}
 .auth-form input:focus{border-color:var(--g500);background:var(--surf);box-shadow:0 0 0 4px var(--g100)}
 :host([data-theme="dark"]) .auth-form input:focus{box-shadow:0 0 0 4px var(--g800)}
@@ -60,5 +60,6 @@ h1{margin:0 0 8px;font:700 clamp(34px,4vw,46px)/1.05 'Bricolage Grotesque','Plus
 .switch a{color:var(--g600);font-weight:800;text-underline-offset:3px}
 :host([data-theme="dark"]) .switch a{color:var(--g300)}
 @media(max-width:900px){.auth{grid-template-columns:1fr}.auth-art{display:none}.auth-main{padding:40px 16px 64px;place-items:start center}}
-@media(max-width:520px){.two-col{grid-template-columns:1fr}}
+@media(max-width:520px){.two-col{grid-template-columns:1fr}.login-roles{grid-template-columns:1fr}}
+@media(min-width:521px){.role-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.role-grid .role-card:last-child{grid-column:1/-1}}
 @media(prefers-reduced-motion:reduce){.panel{animation:none}*{transition:none!important}}

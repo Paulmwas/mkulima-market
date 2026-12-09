@@ -3,7 +3,7 @@
 (async function () {
   var V = document.documentElement.dataset.v;
   var q = V && V.indexOf("{{") < 0 ? "?v=" + V : "";
-  var views = ["home", "map", "ai", "auth", "dashboard", "seller-form", "transporter-form", "profile", "listing"];
+  var views = ["home", "marketplace", "map", "ai", "auth", "dashboard", "seller-form", "transporter-form", "profile", "listing"];
   window.__r = {};
   await Promise.all(views.map(async function (k) {
     var cssFile = k === 'seller-form' || k === 'transporter-form' ? 'forms.css' : k + '.css';
@@ -15,7 +15,7 @@
     window.__r[k] = root;
   }));
   function load(src) { return new Promise(function (ok, no) { var s = document.createElement("script"); s.src = src + q; s.onload = ok; s.onerror = no; document.body.appendChild(s); }); }
-  for (var s of ["/js/pages/home.js", "/js/pages/map.js", "/js/pages/ai.js", "/js/pages/auth.js", "/js/pages/dashboard.js", "/js/pages/forms.js", "/js/pages/profile.js", "/js/pages/listing.js", "/js/shell.js"]) await load(s);
+  for (var s of ["/js/pages/home.js", "/js/pages/marketplace.js", "/js/pages/map.js", "/js/pages/ai.js", "/js/pages/auth.js", "/js/pages/dashboard.js", "/js/pages/forms.js", "/js/pages/profile.js", "/js/pages/listing.js", "/js/shell.js"]) await load(s);
 })();
 
 /* Progressive Web App: offline cache + "Install app" button */
@@ -57,22 +57,25 @@
   var standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone;
   var isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
 
+  if (btn && standalone) btn.hidden = true;
+
   window.addEventListener("beforeinstallprompt", function (e) {
     e.preventDefault();
     deferred = e;
-    if (btn && !standalone) btn.hidden = false;
   });
-  // iOS Safari has no install prompt: show the button and explain the Share menu instead.
-  if (btn && isIos && !standalone) btn.hidden = false;
 
   if (btn) btn.addEventListener("click", function () {
     if (deferred) {
       deferred.prompt();
-      deferred.userChoice.finally(function () { deferred = null; btn.hidden = true; });
+      deferred.userChoice.finally(function () { deferred = null; });
     } else if (isIos) {
       show(document.documentElement.lang === "sw"
         ? "Gusa kitufe cha Share, kisha \"Add to Home Screen\"."
         : "Tap the Share button, then \"Add to Home Screen\".");
+    } else {
+      show(document.documentElement.lang === "sw"
+        ? "Fungua menyu ya kivinjari kisha chagua \"Install app\" au \"Add to Home Screen\"."
+        : "Open your browser menu, then choose \"Install app\" or \"Add to Home Screen\".");
     }
   });
   window.addEventListener("appinstalled", function () {

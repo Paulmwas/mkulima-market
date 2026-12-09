@@ -20,9 +20,26 @@
   };
   var T = MK.i18n(root, SW, function () { renderAll(); });
 
-  var S = { token: 0, stats: null, badge: null, adverts: null, notifs: null, listings: null, routes: null, quotes: null, err: {}, badgeOpen: false };
+  var S = { token: 0, stats: null, badge: null, adverts: null, notifs: null, listings: null, routes: null, quotes: null, err: {}, badgeOpen: false, page: 'overview' };
 
   function say(text, isError) { var s = $('dashStatus'); s.textContent = text || ''; s.className = 'dash-status' + (text ? (isError ? ' err' : '') : ''); }
+  function setPage(name) {
+    if (!root.querySelector('[data-dashboard-page="' + name + '"]')) name = 'overview';
+    var found = false;
+    root.querySelectorAll('[data-dashboard-page]').forEach(function (page) {
+      var active = page.dataset.dashboardPage === name;
+      page.hidden = !active;
+      page.classList.toggle('is-active', active);
+      if (active) found = true;
+    });
+    if (!found) name = 'overview';
+    root.querySelectorAll('[data-dashboard-page-link]').forEach(function (link) {
+      var active = link.dataset.dashboardPageLink === name;
+      link.classList.toggle('nav-active', active);
+      if (active) link.setAttribute('aria-current', 'page'); else link.removeAttribute('aria-current');
+    });
+    S.page = name;
+  }
   function errText(e) { return (e && e.message) || L('Something went wrong.', 'Kuna hitilafu.'); }
   function active() { return (location.hash || '').indexOf('#/dashboard') === 0; }
   function svg(p) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + p + '</svg>'; }
@@ -36,14 +53,16 @@
   function pill(txt, cls) { return '<span class="pill ' + (cls || '') + '">' + txt + '</span>'; }
   function n(x) { return MK.num(Number(x || 0)); }
 
-  var ROLE = { seller: ['Seller', 'Muuzaji'], transporter: ['Transporter', 'Msafirishaji'], buyer: ['Buyer', 'Mnunuzi'] };
+  var ROLE = { mkulima: ['Mkulima', 'Mkulima'], seller: ['Seller', 'Muuzaji'], buyer: ['Buyer', 'Mnunuzi'], transporter: ['Transporter', 'Msafirishaji'], agribusiness: ['Agribusiness', 'Kilimo cha biashara'] };
   var PLAN = { free: ['Free', 'Bure'], biashara: ['Biashara', 'Biashara'], agribusiness: ['Agribusiness', 'Agribusiness'] };
   function roleOf() { return (S.stats && S.stats.role) || (MK.me && MK.me.role) || ''; }
   function planKey() { return String((S.stats && S.stats.plan) || (MK.me && MK.me.plan) || 'free').toLowerCase(); }
   function planName() { var p = PLAN[planKey()]; return p ? L(p[0], p[1]) : planKey(); }
   function limitOf() { return Number((S.stats && S.stats.imageLimit) || (MK.me && MK.me.imageLimit) || 0); }
-  function isSeller() { return roleOf() === 'seller' || !!(S.listings && S.listings.length); }
+  function isSeller() { var r = roleOf(); return r === 'seller' || r === 'mkulima' || r === 'agribusiness' || !!(S.listings && S.listings.length); }
   function isTransporter() { return roleOf() === 'transporter' || !!(S.routes && S.routes.length); }
+  function isBuyer() { return roleOf() === 'buyer'; }
+  function isAgribusiness() { return roleOf() === 'agribusiness'; }
   function loadErr(key, retry) { return '<p class="err-msg">' + esc(L('Could not load this section: ', 'Imeshindwa kupakia sehemu hii: ') + errText(S.err[key])) + '</p>'; }
 
   /* ---------------- header ---------------- */
@@ -59,7 +78,8 @@
       (verified ? pill(MK.verified() + esc(L('Verified', 'Amethibitishwa')), 'line') : '');
     var pa = $('primaryAction'), role = roleOf();
     if (role === 'transporter') { pa.hidden = false; pa.setAttribute('href', '#/transporter-form'); $('primaryLabel').textContent = L('Add route', 'Ongeza njia'); }
-    else if (role === 'seller') { pa.hidden = false; pa.setAttribute('href', '#/seller-form'); $('primaryLabel').textContent = L('Add listing', 'Ongeza tangazo'); }
+    else if (role === 'seller' || role === 'mkulima' || role === 'agribusiness') { pa.hidden = false; pa.setAttribute('href', '#/seller-form'); $('primaryLabel').textContent = role === 'agribusiness' ? L('Add bulk listing', 'Ongeza orodha ya jumla') : role === 'mkulima' ? L('Add harvest listing', 'Ongeza tangazo la mavuno') : L('Add listing', 'Ongeza tangazo'); }
+    else if (role === 'buyer') { pa.hidden = false; pa.setAttribute('href', '#/marketplace'); $('primaryLabel').textContent = L('Browse marketplace', 'Tembelea sokoni'); }
     else pa.hidden = true;
   }
 
@@ -73,7 +93,7 @@
     if (isSeller()) {
       var sl = s.seller;
       h += stat(L('Active listings', 'Orodha hai'), n(sl.listings.available + sl.listings.almostOut)) +
-        stat(L('Views (last 7 days)', 'Mitazamo (siku 7)'), n(sl.views.last7)) +
+        stat(L('Market insights (last 7 days)', 'Taarifa za soko (siku 7)'), n(sl.views.last7)) +
         stat(L('Thumbs up', 'Vidole gumba juu'), n(sl.likes)) +
         stat(L('Thumbs down', 'Vidole gumba chini'), n(sl.dislikes)) +
         stat(L('Sold out', 'Zilizouzwa'), n(sl.listings.sold));
@@ -98,8 +118,8 @@
     if (!seller && !trans) { c.hidden = true; return; }
     c.hidden = false;
     var series = seller ? s.seller.views.series : s.transporter.quotes.series;
-    var title = seller ? L('Listing views, last 14 days', 'Mitazamo ya orodha, siku 14 zilizopita') : L('Quote requests, last 14 days', 'Maombi ya bei, siku 14 zilizopita');
-    var unit = seller ? L('views', 'mitazamo') : L('requests', 'maombi');
+    var title = seller ? L('Market insights, last 14 days', 'Taarifa za soko, siku 14 zilizopita') : L('Quote requests, last 14 days', 'Maombi ya bei, siku 14 zilizopita');
+    var unit = seller ? L('insights', 'taarifa') : L('requests', 'maombi');
     var total = series.reduce(function (a, p) { return a + Number(p.count || 0); }, 0);
     var max = Math.max.apply(null, series.map(function (p) { return Number(p.count || 0); }).concat([1]));
     var bars = series.map(function (p) {
@@ -110,7 +130,7 @@
     c.innerHTML = '<h2>' + esc(title) + '</h2><p class="sub">' + esc(L('Total: ', 'Jumla: ') + total + ' ' + unit) + '</p>' +
       '<div class="bars" role="img" aria-label="' + esc(title + '. ' + L('Total: ', 'Jumla: ') + total + ' ' + unit) + '">' + bars + '</div>' +
       '<div class="axis" aria-hidden="true"><span>' + esc(MK.fmtDate(series[0].date)) + '</span><span>' + esc(MK.fmtDate(series[series.length - 1].date)) + '</span></div>' +
-      (total ? '' : '<p class="chart-empty">' + esc(seller ? L('No views yet. They appear here once buyers open your listings.', 'Bado hakuna mitazamo. Itaonekana hapa wanunuzi wakifungua orodha zako.') : L('No quote requests yet. They appear here when someone asks for a quote on your routes.', 'Bado hakuna maombi ya bei. Yataonekana hapa mtu akiomba bei kwenye njia zako.')) + '</p>') +
+      (total ? '' : '<p class="chart-empty">' + esc(seller ? L('No market insights yet. Data appears when buyers open your listings.', 'Bado hakuna taarifa za soko. Taarifa huonekana wanunuzi wakifungua orodha zako.') : L('No quote requests yet. They appear here when someone asks for a quote on your routes.', 'Bado hakuna maombi ya bei. Yataonekana hapa mtu akiomba bei kwenye njia zako.')) + '</p>') +
       '<table class="sr-only"><caption>' + esc(title) + '</caption><thead><tr><th>' + esc(L('Date', 'Tarehe')) + '</th><th>' + esc(unit) + '</th></tr></thead><tbody>' + rows + '</tbody></table>';
     if (seller) c.innerHTML += topListings();
   }
@@ -120,7 +140,7 @@
     if (!top.length) return h + '<p class="empty">' + esc(L('You have no listings yet.', 'Bado huna orodha.')) + '</p>';
     return h + '<div class="rows">' + top.map(function (t) {
       return '<div class="row-item"><div><a class="t" href="#/listing/' + Number(t.id) + '">' + esc(t.title) + '</a><div>' + MK.statusPill(t.status) + '</div></div>' +
-        '<div class="mini"><span class="ic" aria-label="' + esc(L('Views', 'Mitazamo')) + '">' + svg(IC.eye) + n(t.views) + '</span><span class="ic" aria-label="' + esc(L('Thumbs up', 'Vidole gumba juu')) + '">' + svg(IC.up) + n(t.likes) + '</span><span class="ic" aria-label="' + esc(L('Thumbs down', 'Vidole gumba chini')) + '">' + svg(IC.down) + n(t.dislikes) + '</span></div></div>';
+        '<div class="mini"><span class="ic" aria-label="' + esc(L('Market insights', 'Taarifa za soko')) + '">' + svg(IC.eye) + n(t.views) + '</span><span class="ic" aria-label="' + esc(L('Thumbs up', 'Vidole gumba juu')) + '">' + svg(IC.up) + n(t.likes) + '</span><span class="ic" aria-label="' + esc(L('Thumbs down', 'Vidole gumba chini')) + '">' + svg(IC.down) + n(t.dislikes) + '</span></div></div>';
     }).join('') + '</div>';
   }
 
@@ -182,7 +202,7 @@
     if (S.err.notifs) { el.innerHTML = loadErr('notifs'); return; }
     var items = S.notifs; if (!items) return;
     $('markAll').hidden = !items.some(function (i) { return !i.read; });
-    if (!items.length) { el.innerHTML = '<p class="empty">' + esc(L('Nothing yet. You will see views, thumbs, new followers, ratings, quote requests and updates on your badge and adverts here.', 'Bado hakuna kitu. Utaona hapa mitazamo, vidole gumba, wafuasi wapya, ukadiriaji, maombi ya bei na taarifa za beji na matangazo yako.')) + '</p>'; return; }
+    if (!items.length) { el.innerHTML = '<p class="empty">' + esc(L('Nothing yet. You will see market insights, thumbs, new followers, ratings, quote requests and updates on your badge and adverts here.', 'Bado hakuna kitu. Utaona hapa taarifa za soko, vidole gumba, wafuasi wapya, ukadiriaji, maombi ya bei na taarifa za beji na matangazo yako.')) + '</p>'; return; }
     el.innerHTML = '<ul class="nlist">' + items.map(function (i) {
       return '<li><button class="nitem' + (i.read ? '' : ' unread') + '" type="button" data-act="notif" data-id="' + Number(i.id) + '" data-link="' + esc(i.link || '') + '"><span class="ni">' + MK.notifIcon(i.type) + '</span>' +
         '<span style="flex:1;min-width:0"><span class="nt">' + esc(MK.notifText(i)) + '</span><span class="nw">' + esc(MK.ago(i.createdAt)) + (i.read ? '' : ' · ' + esc(L('New', 'Mpya'))) + '</span></span>' + (i.read ? '' : '<span class="dot" aria-hidden="true"></span>') + '</button></li>';
@@ -195,7 +215,7 @@
     var card = $('listingsCard'), el = $('listingGrid');
     if (S.err.listings) { card.hidden = false; el.innerHTML = loadErr('listings'); return; }
     var rows = S.listings; if (!rows) return;
-    card.hidden = !(roleOf() === 'seller' || rows.length);
+    card.hidden = !(roleOf() === 'seller' || roleOf() === 'mkulima' || roleOf() === 'agribusiness' || rows.length);
     var limit = limitOf();
     el.innerHTML = rows.length ? rows.map(function (l) {
       var thumb = l.image_id ? '<img src="/api/listing-images/' + Number(l.image_id) + '" alt="" loading="lazy">' : svg(IC.img);
@@ -203,7 +223,7 @@
         '<h3>' + esc(l.title) + '</h3><div class="price">' + esc(MK.money(l.price_per_kg)) + ' <small>/ ' + esc(l.unit || 'kg') + '</small></div>' +
         '<div class="fine">' + esc(n(l.quantity_kg) + ' kg') + '</div></div></div>' +
         '<div class="lc-line">' + MK.statusPill(l.status) + (l.sponsored ? '<span class="tag">' + esc(L('Sponsored', 'Imedhaminiwa')) + '</span>' : '') +
-        '<span class="mini"><span class="ic" aria-label="' + esc(L('Views', 'Mitazamo')) + '">' + svg(IC.eye) + n(l.views) + '</span><span class="ic" aria-label="' + esc(L('Thumbs up', 'Vidole gumba juu')) + '">' + svg(IC.up) + n(l.likes) + '</span><span class="ic" aria-label="' + esc(L('Thumbs down', 'Vidole gumba chini')) + '">' + svg(IC.down) + n(l.dislikes) + '</span>' +
+        '<span class="mini"><span class="ic" aria-label="' + esc(L('Market insights', 'Taarifa za soko')) + '">' + svg(IC.eye) + n(l.views) + '</span><span class="ic" aria-label="' + esc(L('Thumbs up', 'Vidole gumba juu')) + '">' + svg(IC.up) + n(l.likes) + '</span><span class="ic" aria-label="' + esc(L('Thumbs down', 'Vidole gumba chini')) + '">' + svg(IC.down) + n(l.dislikes) + '</span>' +
         '<span class="ic" aria-label="' + esc(L('Photos', 'Picha')) + '">' + svg(IC.cam) + n(l.image_count) + (limit ? ' / ' + limit : '') + ' ' + esc(L('photos', 'picha')) + '</span></span></div>' +
         '<div class="lc-actions"><label class="sr-only" for="st' + Number(l.id) + '">' + esc(L('Status', 'Hali')) + '</label><select id="st' + Number(l.id) + '" data-act="status">' +
         STATUS_OPTS.map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === l.status ? ' selected' : '') + '>' + esc(L(o[1], o[2])) + '</option>'; }).join('') + '</select>' +
@@ -264,9 +284,23 @@
       '</p><a class="link" href="#/home/pricing">' + esc(L('See plans and pricing', 'Tazama mipango na bei')) + '</a>';
   }
 
+  function renderRoleActions() {
+    var role = roleOf(), h = '';
+    if (role === 'mkulima') h = '<h2>' + esc(L('Mkulima tools', 'Zana za mkulima')) + '</h2><div class="role-links"><a class="btn primary" href="#/seller-form">' + esc(L('Add harvest listing', 'Ongeza tangazo la mavuno')) + '</a><a class="btn outline" href="#/map">' + esc(L('Find nearby transport', 'Tafuta usafiri karibu')) + '</a><a class="btn outline" href="#/marketplace">' + esc(L('Browse market', 'Tembelea soko')) + '</a></div><p class="fine">' + esc(L('Manage available, almost out, paused and sold stock from My listings.', 'Simamia akiba: inapatikana, karibu kuisha, imesimamishwa na imeuzwa kwenye orodha zangu.')) + '</p>';
+    else if (role === 'seller') h = '<h2>' + esc(L('Seller tools', 'Zana za muuzaji')) + '</h2><div class="role-links"><a class="btn primary" href="#/seller-form">' + esc(L('Add or update listing', 'Ongeza au sasisha tangazo')) + '</a><a class="btn outline" href="#/marketplace">' + esc(L('View marketplace', 'Ona sokoni')) + '</a><a class="btn outline" href="#/home/pricing">' + esc(L('Promotions and plans', 'Matangazo na mipango')) + '</a></div>';
+    else if (role === 'buyer') h = '<h2>' + esc(L('Buyer tools', 'Zana za mnunuzi')) + '</h2><div class="role-links"><a class="btn primary" href="#/marketplace">' + esc(L('Search produce', 'Tafuta mazao')) + '</a><a class="btn outline" href="#/map">' + esc(L('Map, distance and quotes', 'Ramani, umbali na bei')) + '</a><a class="btn outline" href="#/profile">' + esc(L('Followed sellers', 'Wauzaji unaofuata')) + '</a></div>';
+    else if (role === 'transporter') h = '<h2>' + esc(L('Transporter tools', 'Zana za msafirishaji')) + '</h2><div class="role-links"><a class="btn primary" href="#/transporter-form">' + esc(L('Add transport route', 'Ongeza njia ya usafiri')) + '</a><a class="btn outline" href="#/map">' + esc(L('Open transport map', 'Fungua ramani ya usafiri')) + '</a></div><p class="fine">' + esc(L('Indicative cost is not a quote: route rate × straight-line distance.', 'Gharama ya makadirio si bei rasmi: kiasi cha njia × umbali wa mstari ulionyooka.')) + '</p>';
+    else if (role === 'agribusiness') h = '<h2>' + esc(L('Agribusiness tools', 'Zana za biashara ya kilimo')) + '</h2><div class="role-links"><a class="btn primary" href="#/seller-form">' + esc(L('Add bulk catalog listing', 'Ongeza tangazo la orodha kubwa')) + '</a><a class="btn outline" href="#/map">' + esc(L('Supply and route overview', 'Muhtasari wa usambazaji na njia')) + '</a><a class="btn outline" href="#/home/pricing">' + esc(L('Partner promotion', 'Utangazaji wa mshirika')) + '</a></div><p class="fine">' + esc(L('Higher plan capacity is available through Agribusiness pricing.', 'Uwezo mkubwa wa mipango unapatikana kwa bei ya Agribusiness.')) + '</p>';
+    $('roleActions').innerHTML = h;
+  }
+
   function renderAll() {
     if (!MK.me) return;
-    renderHead(); renderStats(); renderChart(); renderBadge(); renderAdverts(); renderNotifs(); renderListings(); renderRoutes(); renderPlan();
+    var role = roleOf();
+    if ($('adCard')) $('adCard').hidden = role === 'buyer' || role === 'transporter';
+    if ($('badgeCard')) $('badgeCard').hidden = role === 'buyer';
+    if ($('planCard') && role === 'buyer') $('planCard').hidden = true;
+    renderHead(); renderRoleActions(); renderStats(); renderChart(); renderBadge(); renderAdverts(); renderNotifs(); renderListings(); renderRoutes(); renderPlan();
   }
 
   /* ---------------- loading ---------------- */
@@ -324,6 +358,14 @@
   });
 
   root.addEventListener('click', function (e) {
+    var pageLink = e.target.closest('[data-dashboard-page-link]');
+    if (pageLink) {
+      e.preventDefault(); setPage(pageLink.dataset.dashboardPageLink);
+      if (window.matchMedia('(max-width:760px)').matches) setSidebarOpen(false);
+      return;
+    }
+    var sideLink = e.target.closest('.dash-sidebar a.nav-link');
+    if (sideLink && window.matchMedia('(max-width:760px)').matches) setSidebarOpen(false);
     var t = e.target.closest('[data-act]'); if (!t) return;
     var act = t.dataset.act, id = cardId(t);
     if (act === 'sold-no') { t.closest('.slot').innerHTML = ''; return; }
@@ -395,6 +437,26 @@
     });
   });
 
+  var sidebar = $('top'), sidebarToggle = $('sidebarToggle'), sidebarBackdrop = $('sidebarBackdrop');
+  var wasMobile = window.matchMedia('(max-width:760px)').matches;
+  function setSidebarOpen(open) {
+    var mobile = window.matchMedia('(max-width:760px)').matches;
+    sidebar.classList.toggle('mobile-nav-open', mobile && open);
+    sidebar.classList.toggle('sidebar-collapsed', !mobile && !open);
+    sidebarToggle.setAttribute('aria-expanded', String(open));
+    sidebarToggle.setAttribute('aria-label', open ? L('Hide navigation', 'Ficha menyu') : L('Show navigation', 'Onyesha menyu'));
+    sidebarBackdrop.hidden = !(mobile && open);
+  }
+  sidebarToggle.addEventListener('click', function () {
+    setSidebarOpen(sidebarToggle.getAttribute('aria-expanded') !== 'true');
+  });
+  sidebarBackdrop.addEventListener('click', function () { setSidebarOpen(false); });
+  window.addEventListener('resize', function () {
+    var isMobile = window.matchMedia('(max-width:760px)').matches;
+    if (isMobile !== wasMobile) { wasMobile = isMobile; setSidebarOpen(!isMobile); }
+  });
+  setSidebarOpen(!wasMobile);
+
   $('locBtn').addEventListener('click', function () {
     var b = this;
     if (!navigator.geolocation) { say(L('Your device cannot share its location.', 'Kifaa chako hakiwezi kushiriki eneo.'), true); return; }
@@ -410,7 +472,7 @@
   });
 
   /* ---------------- events ---------------- */
-  document.addEventListener('mk:route', function (e) { if (e.detail && e.detail.view === 'dashboard') { say(''); S.badgeOpen = false; load(); } });
+  document.addEventListener('mk:route', function (e) { if (e.detail && e.detail.view === 'dashboard') { say(''); setPage('overview'); setSidebarOpen(!window.matchMedia('(max-width:760px)').matches); S.badgeOpen = false; load(); } });
   document.addEventListener('mk:auth', function () { if (active() && MK.me) load(); });
   document.addEventListener('mk:notifications-read', function () {
     if (!active()) return;

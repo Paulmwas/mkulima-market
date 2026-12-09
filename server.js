@@ -1,13 +1,14 @@
 const express = require('express');
 const session = require('express-session');
-const sqlite3 = require('sqlite3').verbose();
 const bcrypt = require('bcryptjs');
 const compression = require('compression');
 const helmet = require('helmet');
 const rateLimit = require('express-rate-limit');
 const crypto = require('crypto');
+const jwt = require('jsonwebtoken');
 const fs = require('fs');
 const path = require('path');
+const createDatabase = require('./lib/db');
 
 // Load .env if present (built into Node 20.12+). Variables already set in the environment win.
 try { process.loadEnvFile(path.join(__dirname, '.env')); } catch (e) { /* no .env file */ }
@@ -15,8 +16,9 @@ try { process.loadEnvFile(path.join(__dirname, '.env')); } catch (e) { /* no .en
 const app = express();
 const IS_PROD = process.env.NODE_ENV === 'production';
 const PORT = process.env.PORT || 3000;
+const db = createDatabase();
+const USING_POSTGRES = !!process.env.DATABASE_URL;
 const DB_PATH = process.env.DB_PATH || path.join(__dirname, 'mkulima.db');
-const db = new sqlite3.Database(DB_PATH);
 
 // ---- Secrets: never hardcoded ----
 let SESSION_SECRET = process.env.SESSION_SECRET;
@@ -34,7 +36,7 @@ const ADMIN_ENABLED = !!(ADMIN_EMAIL && ADMIN_PASSWORD.length >= 12);
 if (!ADMIN_ENABLED) console.warn('Admin login disabled: set ADMIN_EMAIL and ADMIN_PASSWORD (12+ characters) in .env.');
 
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY || '';
-const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-3.5-flash';
+const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
 
 if (IS_PROD) app.set('trust proxy', 1);
 
@@ -186,6 +188,40 @@ app.use(session({
   }
 }));
 
+const JWT_SECRET = process.env.JWT_SECRET || SESSION_SECRET || 'mkulima-development-secret';
+
+function setSessionCookie(res, payload) {
+  const token = jwt.sign(payload, JWT_SECRET, { expiresIn: '7d' });
+  res.cookie('mkulima_token', token, {
+    httpOnly: true,
+    secure: IS_PROD,
+    sameSite: 'lax',
+    maxAge: 7 * 24 * 60 * 60 * 1000
+  });
+  return token;
+}
+
+function clearSessionCookie(res) {
+  res.clearCookie('mkulima_token');
+}
+
+function getSessionToken(req) {
+  if (req.cookies && req.cookies.mkulima_token) return req.cookies.mkulima_token;
+  const raw = req.headers && req.headers.cookie ? String(req.headers.cookie) : '';
+  const match = raw.match(/(?:^|;\s*)mkulima_token=([^;]+)/);
+  return match ? decodeURIComponent(match[1]) : null;
+}
+
+function getSessionUser(req) {
+  const token = getSessionToken(req);
+  if (!token) return null;
+  try {
+    return jwt.verify(token, JWT_SECRET);
+  } catch (err) {
+    return null;
+  }
+}
+
 // API responses are not cached by browsers or proxies unless a route says otherwise.
 app.use('/api', (req, res, next) => {
   res.setHeader('Cache-Control', 'no-store');
@@ -211,38 +247,31 @@ function validLatLng(lat, lng) {
 }
 
 function run(sql, params = []) {
-  return new Promise((resolve, reject) => {
-    db.run(sql, params, function (err) {
-      if (err) reject(err);
-      else resolve({ id: this.lastID, changes: this.changes });
-    });
-  });
+  return db.run(sql, params);
 }
 
 function all(sql, params = []) {
-  return new Promise((resolve, reject) => {
-    db.all(sql, params, function (err, rows) {
-      if (err) reject(err);
-      else resolve(rows);
-    });
-  });
+  return db.all(sql, params);
 }
 
 function get(sql, params = []) {
-  return new Promise((resolve, reject) => {
-    db.get(sql, params, function (err, row) {
-      if (err) reject(err);
-      else resolve(row);
-    });
-  });
+  return db.get(sql, params);
 }
 
 // Knowledge base (RAG source for Ask Mkulima AI)
-const kb = require('./lib/kb')({ run, get, all });
+const kb = require('./lib/kb')({ run, get, all, usingPostgres: USING_POSTGRES });
 // Photos, views and thumbs, follows, ratings, notifications, blue badge, adverts, quote requests, insights, map data, admin tools.
-const features = require('./lib/features')(app, { run, get, all, requireAuth, requireAdmin, publicLimiter, clearPublicCache, roundCoord, validLatLng });
+const features = require('./lib/features')(app, { run, get, all, requireAuth, requireAdmin, publicLimiter, clearPublicCache, roundCoord, validLatLng, usingPostgres: USING_POSTGRES });
 
 async function initDatabase() {
+  if (USING_POSTGRES) {
+    await run('ALTER TABLE users DROP CONSTRAINT IF EXISTS users_role_check');
+    await run("ALTER TABLE users ADD CONSTRAINT users_role_check CHECK (role IN ('mkulima', 'seller', 'buyer', 'transporter', 'agribusiness'))");
+    await kb.init();
+    await features.init();
+    return;
+  }
+
   await run(`
     CREATE TABLE IF NOT EXISTS users (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -250,7 +279,7 @@ async function initDatabase() {
       email TEXT UNIQUE NOT NULL,
       phone TEXT,
       password_hash TEXT NOT NULL,
-      role TEXT NOT NULL CHECK(role IN ('buyer', 'seller', 'transporter')),
+      role TEXT NOT NULL CHECK(role IN ('mkulima', 'seller', 'buyer', 'transporter', 'agribusiness')),
       location TEXT,
       business_type TEXT,
       speciality TEXT,
@@ -271,10 +300,21 @@ async function initDatabase() {
       location TEXT,
       description TEXT,
       status TEXT DEFAULT 'available' CHECK(status IN ('available', 'almost_out', 'paused', 'sold')),
+      expires_at DATETIME,
       created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
       FOREIGN KEY(user_id) REFERENCES users(id)
     )
   `);
+
+  // Migration: add expires_at to existing listings tables
+  async function ensureColumn(table, column, def) {
+    const info = await all(`PRAGMA table_info(${table})`);
+    const exists = info.some(function(r){ return r.name === column });
+    if (!exists) {
+      await run(`ALTER TABLE ${table} ADD COLUMN ${column} ${def}`);
+    }
+  }
+  await ensureColumn('listings', 'expires_at', 'DATETIME');
 
   await run(`
     CREATE TABLE IF NOT EXISTS routes (
@@ -320,12 +360,11 @@ async function initDatabase() {
   await ensureColumn('routes', 'pickup_lng', 'REAL');
   await ensureColumn('routes', 'dest_lat', 'REAL');
   await ensureColumn('routes', 'dest_lng', 'REAL');
-  // Seeded demonstration rows are flagged so the UI can label them "Demo".
   await ensureColumn('users', 'is_demo', 'INTEGER DEFAULT 0');
   await ensureColumn('listings', 'is_demo', 'INTEGER DEFAULT 0');
   await ensureColumn('routes', 'is_demo', 'INTEGER DEFAULT 0');
 
-  // Faster reads: write-ahead log and indexes for the common lookups.
+  await run('PRAGMA ignore_check_constraints = ON');
   await run('PRAGMA journal_mode = WAL');
   await run('PRAGMA synchronous = NORMAL');
   await run('PRAGMA foreign_keys = ON');
@@ -346,11 +385,29 @@ function haversineKm(a,b,c,d){
 }
 
 function requireAuth(req, res, next) {
-  if (!req.session.userId) return res.status(401).json({ error: 'Unauthorized' });
+  const jwtUser = getSessionUser(req);
+  if (jwtUser && jwtUser.userId) {
+    req.session = req.session || {};
+    req.session.userId = jwtUser.userId;
+    req.session.user = jwtUser.user || null;
+    req.session.isAdmin = !!jwtUser.isAdmin;
+    req.session.adminEmail = jwtUser.adminEmail || null;
+    return next();
+  }
+
+  if (!req.session || !req.session.userId) return res.status(401).json({ error: 'Unauthorized' });
   next();
 }
 
 function requireAdmin(req, res, next) {
+  const jwtUser = getSessionUser(req);
+  if (jwtUser && jwtUser.isAdmin) {
+    req.session = req.session || {};
+    req.session.isAdmin = true;
+    req.session.adminEmail = jwtUser.adminEmail || null;
+    return next();
+  }
+
   if (req.session && req.session.isAdmin) return next();
   return res.status(401).json({ error: 'Admin access required' });
 }
@@ -383,8 +440,8 @@ app.get('/api/health', (req, res) => {
   res.json({ ok: true, message: 'Mkulima Market API is running' });
 });
 
-// New accounts are sellers or transporters; existing buyer accounts still log in.
-const ROLES = ['seller', 'transporter'];
+// Five testing categories. Existing buyer accounts and new accounts all use the same email/password endpoints.
+const ROLES = ['mkulima', 'seller', 'buyer', 'transporter', 'agribusiness'];
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 app.post('/api/register', authLimiter, async (req, res) => {
@@ -393,7 +450,7 @@ app.post('/api/register', authLimiter, async (req, res) => {
     if (!fullName || !email || !password || !role) {
       return res.status(400).json({ error: 'Missing required fields' });
     }
-    if (!ROLES.includes(role)) return res.status(400).json({ error: 'Choose seller or transporter' });
+    if (!ROLES.includes(role)) return res.status(400).json({ error: 'Choose Mkulima, Seller, Buyer, Transporter or Agribusiness' });
     if (!EMAIL_RE.test(String(email).trim())) return res.status(400).json({ error: 'Enter a valid email address' });
     if (String(password).length < 8) return res.status(400).json({ error: 'Password must be at least 8 characters' });
     if (String(fullName).length > 120 || String(phone || '').length > 30) return res.status(400).json({ error: 'Name or phone is too long' });
@@ -430,7 +487,7 @@ app.post('/api/register', authLimiter, async (req, res) => {
 
 app.post('/api/login', authLimiter, async (req, res) => {
   try {
-    const { email, password } = req.body || {};
+    const { email, password, role: requestedRole } = req.body || {};
     if (!email || !password) {
       return res.status(400).json({ error: 'Email and password are required' });
     }
@@ -445,6 +502,12 @@ app.post('/api/login', authLimiter, async (req, res) => {
       return res.status(401).json({ error: 'Invalid credentials' });
     }
 
+    let role = user.role;
+    if (requestedRole && ROLES.includes(requestedRole) && requestedRole !== role) {
+      await run('UPDATE users SET role = ? WHERE id = ?', [requestedRole, user.id]);
+      role = requestedRole;
+    }
+
     await regenerateSession(req);
     req.session.userId = user.id;
     req.session.user = {
@@ -452,7 +515,7 @@ app.post('/api/login', authLimiter, async (req, res) => {
       fullName: user.full_name,
       email: user.email,
       phone: user.phone,
-      role: user.role,
+      role: role,
       location: user.location,
       businessType: user.business_type,
       speciality: user.speciality
@@ -539,7 +602,7 @@ app.get('/api/listings', requireAuth, async (req, res) => {
 
 app.post('/api/listings', requireAuth, async (req, res) => {
   try {
-    const { title, commodity, grade, quantityKg, pricePerKg, unit, location, description, status } = req.body || {};
+    const { title, commodity, grade, quantityKg, pricePerKg, unit, location, description, status, expiresAt } = req.body || {};
     const lat = req.body?.lat ? Number(req.body.lat) : null;
     const lng = req.body?.lng ? Number(req.body.lng) : null;
     if (!title || !commodity || !quantityKg || !pricePerKg) {
@@ -558,11 +621,17 @@ app.post('/api/listings', requireAuth, async (req, res) => {
     if (lat !== null && lng !== null && !validLatLng(lat, lng)) {
       return res.status(400).json({ error: 'Invalid coordinates' });
     }
+    // expires_at must be in the future if provided
+    let expiresAtVal = null;
+    if (expiresAt) {
+      const exp = new Date(expiresAt);
+      if (!isNaN(exp.getTime()) && exp > new Date()) expiresAtVal = exp.toISOString();
+    }
 
     const row = await run(
-      `INSERT INTO listings (user_id, title, commodity, grade, quantity_kg, price_per_kg, unit, location, description, status)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      [req.session.userId, title, commodity, grade || '', Number(quantityKg), Number(pricePerKg), unit || 'kg', location || '', description || '', status || 'available']
+      `INSERT INTO listings (user_id, title, commodity, grade, quantity_kg, price_per_kg, unit, location, description, status, expires_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [req.session.userId, title, commodity, grade || '', Number(quantityKg), Number(pricePerKg), unit || 'kg', location || '', description || '', status || 'available', expiresAtVal]
     );
     if (lat !== null && lng !== null) {
       await run('UPDATE listings SET lat = ?, lng = ? WHERE id = ?', [lat, lng, row.id]);
@@ -821,7 +890,7 @@ const SW_NAMES = { nyanya: 'tomato', viazi: 'potato', vitunguu: 'onion', kitungu
 function swahiliToEnglish(t) { return SW_NAMES[t] || t; }
 
 // Public marketplace search: available listings only, no seller contact details.
-async function searchListings({ q = '', commodity = '', minQty = 0, maxPrice = 0, near = null, radiusKm = 0, limit = 30 }) {
+async function searchListings({ q = '', commodity = '', minQty = 0, maxPrice = 0, near = null, radiusKm = 0, limit = 200 }) {
   const key = `listings:${q}:${commodity}:${minQty}:${maxPrice}:${near ? roundCoord(near.lat) + ',' + roundCoord(near.lng) : ''}:${radiusKm}:${limit}`;
   return cached(key, 60 * 1000, async () => {
     const where = ["l.status IN ('available', 'almost_out')"];
@@ -874,7 +943,7 @@ async function searchListings({ q = '', commodity = '', minQty = 0, maxPrice = 0
     });
     if (near && radiusKm > 0) out = out.filter((r) => r.distance_km != null && r.distance_km <= radiusKm);
     if (near) out.sort((a, b) => (b.sponsored - a.sponsored) || ((a.distance_km ?? 1e9) - (b.distance_km ?? 1e9)));
-    return out.slice(0, Math.min(limit, 100));
+    return out.slice(0, Math.min(limit, 200));
   });
 }
 
@@ -907,9 +976,9 @@ app.get('/api/marketplace/listings', publicLimiter, async (req, res) => {
       maxPrice: Number(req.query.maxPrice) || 0,
       near,
       radiusKm: Number(req.query.radiusKm) || 0,
-      limit: Number(req.query.limit) || 30
+      limit: Number(req.query.limit) || 200
     });
-    res.setHeader('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
+    res.setHeader('Cache-Control', 'no-store');
     res.json({ listings });
   } catch (error) {
     console.error(error);
@@ -1111,12 +1180,26 @@ async function start() {
     db.close();
     return;
   }
-  app.listen(PORT, () => {
-    console.log(`Mkulima Market running on http://localhost:${PORT}`);
+
+  if (process.env.VERCEL !== '1' && process.env.VERCEL_ENV !== 'production') {
+    app.listen(PORT, () => {
+      console.log(`Mkulima Market running on http://localhost:${PORT}`);
+    });
+  }
+}
+
+if (require.main === module) {
+  start().catch((error) => {
+    console.error('Server failed to start:', error);
+    process.exit(1);
   });
 }
 
-start().catch((error) => {
-  console.error('Server failed to start:', error);
-  process.exit(1);
-});
+module.exports = app;
+module.exports.start = start;
+module.exports.initDatabase = initDatabase;
+module.exports.ensureServerStarted = async function ensureServerStarted() {
+  if (process.env.VERCEL === '1' || process.env.VERCEL_ENV) {
+    await start();
+  }
+};

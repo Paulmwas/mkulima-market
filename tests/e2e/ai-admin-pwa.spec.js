@@ -81,6 +81,17 @@ test('private files are never served and assets are cached', async ({ request })
   expect(JSON.stringify(sellers)).not.toMatch(/@|\+2547/); // no emails or phone numbers
 });
 
+test('Download app control is visible and gives install guidance on desktop and mobile', async ({ page, isMobile }) => {
+  await page.goto('/#/home');
+  if (isMobile) await page.locator('#hb').click();
+
+  const download = page.locator('#inst');
+  await expect(download).toBeVisible();
+  await expect(download).toContainText('Download app');
+  await download.click();
+  await expect(page.locator('#toast')).toBeVisible();
+});
+
 test('PWA: manifest is valid, service worker installs and the app opens offline', async ({ page, context }) => {
   const manifest = await (await page.request.get('/manifest.webmanifest')).json();
   expect(manifest.name).toBe('Mkulima Market');

@@ -124,39 +124,18 @@ select:hover,input:hover,textarea:hover{border-color:var(--g400)}
 
 footer{padding:28px 0 40px;color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
 
-/* map markers: shapes differ by role so they are not told apart by colour alone */
-.mkpin{background:none;border:0}
-.mkpin i{display:block;width:20px;height:20px;background:var(--c-s);border:2.5px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.45);transition:transform .15s ease}
-.mkpin.s i{border-radius:50%}
-.mkpin.b i{background:var(--c-b);border-radius:3px;transform:rotate(45deg) scale(.9)}
-.mkpin.t i{background:var(--c-t);width:22px;height:22px;border:0;box-shadow:none;border-radius:0;clip-path:polygon(50% 4%,98% 94%,2% 94%);filter:drop-shadow(0 1px 1px rgba(0,0,0,.5))}
-.mkpin.out{opacity:.45}
-.mkpin.on i{transform:scale(1.35)}
-.mkpin.b.on i{transform:rotate(45deg) scale(1.2)}
-.mkme{background:none;border:0}
-.mkme i{display:block;width:18px;height:18px;border-radius:50%;background:#e11d48;border:3px solid #fff;box-shadow:0 0 0 6px rgba(225,29,72,.25),0 1px 4px rgba(0,0,0,.5)}
-
-/* Leaflet, themed with tokens (the .mapw prefix beats leaflet.css, which is injected into this shadow root) */
-.mapw .leaflet-container{font:500 14px/1.45 var(--fb);background:var(--map)}
-.mapw .leaflet-bar{border:1px solid var(--line2);box-shadow:var(--shadow)}
-.mapw .leaflet-bar a,.mapw .leaflet-bar a:hover{background-color:var(--surf);color:var(--ink);border-bottom-color:var(--line2);width:40px;height:40px;line-height:40px;font-size:20px}
-.mapw .leaflet-bar a:hover{background-color:var(--soft)}
-.mapw .leaflet-bar a.leaflet-disabled{color:var(--mute);opacity:.6}
-.mapw .leaflet-control-attribution{background:var(--surf);color:var(--mute);opacity:.92;font-size:11px}
-.mapw .leaflet-control-attribution a{color:var(--accent)}
-.mapw .leaflet-popup-content-wrapper,.mapw .leaflet-popup-tip{background:var(--surf);color:var(--ink);box-shadow:var(--shadow)}
-.mapw .leaflet-popup-content-wrapper{border:1px solid var(--line2);border-radius:14px}
-.mapw .leaflet-popup-content{margin:12px 14px;min-width:200px}
-.mapw .leaflet-popup-content p{margin:4px 0}
-.mapw .leaflet-container a.leaflet-popup-close-button{color:var(--mute);width:32px;height:32px;font-size:22px;line-height:32px}
-.mapw .leaflet-tooltip{background:var(--surf);color:var(--ink);border-color:var(--line2)}
-.mapw .leaflet-popup-content h3{font-size:16px;display:flex;gap:6px;align-items:center;margin-bottom:2px}
-.mapw .leaflet-popup-content .pop-m{color:var(--mute);font-size:13px}
-.mapw .leaflet-popup-content .pop-ls{margin:6px 0 0;padding:0;list-style:none;display:grid;gap:3px}
-.mapw .leaflet-popup-content a{color:var(--accent);font-weight:700}
-:host([data-theme="dark"]) .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.82) contrast(.92) saturate(.7)}
-:host([data-theme="dark"]) .mkme i{border-color:var(--surf)}
-
-@media(max-width:900px){.grid{grid-template-columns:1fr}.list{max-height:none}.leaflet-map{height:62vh;min-height:380px}.feature-strip{grid-template-columns:1fr}}
-@media(max-width:600px){.w{padding:0 16px}.form{grid-template-columns:1fr}.res{grid-template-columns:1fr}.ctl select{flex:1 1 100%;width:100%}.ctl .sel{flex:1 1 100%}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.btn:hover{transform:none}}
+/* Transporter search: full-width Marketplace-style pill */
+.tr-search{display:grid;grid-template-columns:minmax(300px,1fr) auto minmax(180px,.28fr);align-items:center;gap:10px;width:100%;margin:24px 0;padding:0;background:transparent!important;box-shadow:none!important}
+.tr-main-bar{display:contents}
+.tr-field{display:flex!important;flex-direction:row!important;align-items:center;gap:10px!important;min-width:0;height:56px;padding:0 14px;border-radius:16px;background:#fff;box-shadow:var(--shadow);color:#4a6656}
+.tr-field svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tr-field input{width:100%;height:54px;border:0!important;outline:0!important;background:transparent!important;box-shadow:none!important;color:#0e2018;font:400 16px 'Bai Jamjuree',sans-serif!important}
+.tr-field input::placeholder{color:#7a9384;opacity:1}
+.tr-field:hover,.tr-field:active,.tr-field:focus-within{background:var(--g50);color:var(--g600)}
+.tr-field:focus-within{box-shadow:var(--shadow),inset 0 0 0 2px var(--g500)!important}
+.tr-search-btn{height:56px;min-width:112px;border-radius:16px!important;box-shadow:var(--shadow)}
+.tr-vehicle{display:flex!important;align-items:center;width:100%;height:56px;min-width:0;padding:0;border:0;border-radius:16px;background:#fff;box-shadow:var(--shadow);overflow:hidden}
+.tr-vehicle select{width:100%;height:56px;border:0!important;border-radius:16px!important;outline:0!important;background:transparent!important;color:var(--ink)!important;font:400 15px 'Bai Jamjuree',sans-serif!important;padding:0 16px}
+.tr-vehicle:hover,.tr-vehicle:focus-within{box-shadow:var(--shadow),inset 0 0 0 2px var(--g400)}
+:host([data-theme=dark]) .tr-field,:host([data-theme=dark]) .tr-vehicle{background:var(--surf);color:var(--ink)}:host([data-theme=dark]) .tr-field input{color:var(--ink)}:host([data-theme=dark]) .tr-field:hover,:host([data-theme=dark]) .tr-field:active,:host([data-theme=dark]) .tr-field:focus-within{background:var(--g900);color:var(--g300)}
+@media(max-width:760px){.tr-search{grid-template-columns:1fr}.tr-field,.tr-search-btn,.tr-vehicle{width:100%}.tr-search-btn{min-height:52px}.grid{grid-template-columns:1fr;gap:16px}.leaflet-map{height:420px;min-height:300px}.list{max-height:none;min-height:auto;max-height:50vh}}

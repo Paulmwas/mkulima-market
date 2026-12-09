@@ -177,11 +177,12 @@ textarea:focus-visible,.box textarea:focus{outline:0;box-shadow:none!important;b
 /* Market insights */
 section.alt{padding:clamp(48px,6vw,88px) 0;background:var(--soft);scroll-margin-top:72px;border-top:1px solid var(--line)}
 select{background:var(--surf);border:1.5px solid var(--line);border-radius:12px;padding:10px 14px;min-height:46px}
-.mi-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 24px;margin-bottom:28px}
-.mi-sub{margin:10px 0 0;max-width:44em}
-.mi-basis{margin:0;display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:700;color:var(--g700);background:var(--g100);border-radius:999px;padding:6px 14px}
-.mi-basis:empty{display:none}
-:host([data-theme="dark"]) .mi-basis{background:var(--pill-bg,#0e3a2b);color:var(--g200)}
+.mi-head,.mi-basis,.kl,.kv{font-family:'Bai Jamjuree',sans-serif}
+.mi-scope{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.mi-scope label{font:700 14px 'Bai Jamjuree',sans-serif}
+.mi-scope select{font:400 14px 'Bai Jamjuree',sans-serif;border-radius:12px}
+.mi-basis,.mi-sub{font-weight:400}
+.kv,.kl,.mi-scope label{font-weight:700}
 .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:18px}
 .kpi{display:flex;align-items:center;gap:14px;background:var(--surf);border:1px solid var(--line);border-radius:20px;padding:18px 20px;box-shadow:var(--sh-card)}
 .ki{display:grid;place-items:center;flex:none;width:46px;height:46px;border-radius:14px;background:var(--g100);color:var(--g700)}

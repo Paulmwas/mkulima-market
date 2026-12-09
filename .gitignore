@@ -6,3 +6,14 @@ mkulima.db
 tests/.tmp/
 test-results/
 playwright-report/
+.vercel
+.env*
+test-api-key.js
+test-gemini.js
+test-results/
+playwright-report/
+tests/.tmp-check/
+out.txt
+port.txt
+.env
+test-results-check/

@@ -105,14 +105,13 @@
         '<div><dt>' + esc(L('Posted', 'Imechapishwa')) + '</dt><dd>' + (posted ? esc(MK.fmtDate(posted)) : '—') + '</dd></div>' +
       '</dl>' +
       (l.description ? '<p class="desc">' + esc(l.description) + '</p>' : '') +
-      '<div class="eng"><span class="views">' + ic('eye') + esc(MK.num(l.views) + ' ' + (Number(l.views) === 1 ? L('view', 'mtazamo') : L('views', 'mitazamo'))) + '</span>' +
-        thumb('up', l.my_vote === 1, l.likes, owner) + thumb('down', l.my_vote === -1, l.dislikes, owner) + '</div>' +
+      '<div class="eng">' + thumb('up', l.my_vote === 1, l.likes, owner) + thumb('down', l.my_vote === -1, l.dislikes, owner) + '</div>' +
       (owner ? '<p class="note">' + esc(L('You cannot vote on your own listing. Only buyers can.', 'Huwezi kupigia kura tangazo lako mwenyewe. Wanunuzi pekee wanaweza.')) + '</p>' : '') +
       '<div class="seller"><span class="av" aria-hidden="true">' + esc(MK.initials(sname)) + '</span><div class="who"><a href="#/profile/' + sid + '">' + esc(sname) + (l.seller_verified ? ' ' + MK.verified() : '') + '</a>' +
         '<small>' + (l.seller_rating ? MK.stars(l.seller_rating.avg, l.seller_rating.count) : '') + '</small></div>' + follow + '</div>' +
       '<div class="links"><a class="btn outline small" href="#/map">' + ic('map') + esc(L('See on map', 'Tazama kwenye ramani')) + '</a>' +
         '<a class="btn outline small" href="#/ai">' + ic('spark') + esc(L('Ask Mkulima AI', 'Uliza Mkulima AI')) + '</a>' +
-        '<a class="btn outline small" href="#/home/produce">' + esc(L('Back to marketplace', 'Rudi sokoni')) + '</a></div>';
+        '<a class="btn outline small" href="#/marketplace">' + esc(L('Back to marketplace', 'Rudi sokoni')) + '</a></div>';
   }
 
   function statusOpts(cur) {

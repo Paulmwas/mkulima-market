@@ -17,11 +17,11 @@
     lTitle: 'Kichwa cha tangazo', 'p:pTitle': 'Kreti za nyanya (Tomato crates)',
     lCommodity: 'Zao au bidhaa', 'p:pCommodity': 'Nyanya (Tomatoes)',
     hSearch: 'Wanunuzi wanaweza kutafuta kwa Kiingereza au Kiswahili, kwa mfano "tomatoes" au "nyanya". Chagua kwenye orodha au andika yako.',
-    lGrade: 'Daraja', 'p:pGrade': 'Daraja A', lUnit: 'Imefungwa kwa',
+    lGrade: 'Daraja', lUnit: 'Imefungwa kwa', aiListH: 'Tuambie unachotaka kutangaza', aiListP: 'Eleza zao, daraja, kiasi, bei na eneo kwa maneno ya kawaida.', aiListLabel: 'Maelezo ya tangazo', 'p:pAiList': 'Kg 500 za ndizi daraja A Nyeri bei KSh 80 kwa kg', bFill: 'Jaza sehemu za tangazo', lExpiry: 'Muda wa tangazo', ex1: 'Siku 1', ex2: 'Siku 2', ex7: 'Siku 7', ex0: 'Hakuna muda',
     uKg: 'kg', uCrate: 'kreti', uBag: 'gunia', uBox: 'boksi',
     lQty: 'Jumla ya kiasi (kg)', lPrice: 'Bei kwa kg (KSh)', lLoc: 'Eneo', 'p:pLoc': 'Nairobi, Kenya',
-    lStatus: 'Hali', sAvail: 'Inapatikana', sAlmost: 'Karibu kuisha', sPaused: 'Imesimamishwa', sSold: 'Imeuzwa (itaondolewa)',
-    hStatus: 'Rangi hufuata chaguo lako: kijani ni inapatikana, njano ni karibu kuisha, kijivu ni imesimamishwa.',
+    lStatus: 'Hali', sAvail: 'Inapatikana', sAlmost: 'Karibu kuisha', sSold: 'Imeuzwa (itaondolewa)',
+    hStatus: 'Kijani ni inapatikana, njano ni karibu kuisha. Tumia Futa tangazo kuondoa tangazo lililomalizika.',
     soldWarn: 'Ukichagua imeuzwa, tangazo litaondolewa kiotomatiki ukihifadhi. Halitaonekana tena kwa wanunuzi.',
     lDesc: 'Maelezo', bAuto: 'Auto-write',
     'p:pDesc': 'Mazao mapya yaliyovunwa, yanafaa kwa wanunuzi wa jumla. Au jaza maelezo hapo juu kisha bonyeza Auto-write.',
@@ -207,9 +207,9 @@
   /* ================= Seller listing form ================= */
   setup({
     view: 'seller-form', p: 'sf', formId: 'sellerForm', deleteId: 'sfDelete', submitId: 'sfSubmit', eyebrowId: 'sfEyebrow', titleId: 'sfTitle',
-    url: '/api/listings', draftKey: 'mkulima_draft_listing', numeric: ['quantityKg', 'pricePerKg'], sw: SW_SELLER,
-    fromApi: function (r) { return { title: r.title, commodity: r.commodity, grade: r.grade, unit: r.unit, quantityKg: r.quantity_kg, pricePerKg: r.price_per_kg, location: r.location, status: r.status, description: r.description }; },
-    toApi: function (v) { return v; },
+    url: '/api/listings', draftKey: 'mkulima_draft_listing', numeric: ['quantityKg', 'pricePerKg', 'expiryDays'], sw: SW_SELLER,
+    fromApi: function (r) { var grade = String(r.grade || '').replace(/^(?:Grade\s*|Daraja\s*)+/i, '').trim().toUpperCase(); if (!['A','B','C'].includes(grade)) grade = ''; return { title: r.title, commodity: r.commodity, grade: grade, unit: r.unit, quantityKg: r.quantity_kg, pricePerKg: r.price_per_kg, location: r.location, status: r.status, description: r.description, expiryDays: r.expires_at ? Math.max(1, Math.ceil((new Date(r.expires_at).getTime() - Date.now()) / 86400000)) : 0 }; },
+    toApi: function (v) { var out = Object.assign({}, v); var days = Number(v.expiryDays); if (days > 0) { var d = new Date(); d.setDate(d.getDate() + days); out.expiresAt = d.toISOString(); } else out.expiresAt = null; delete out.expiryDays; return out; },
     onMode: function (c) { c.syncStatus(); c.resetPhotos(); },
     onFill: function (c) { c.syncStatus(); },
     onLang: function (c) { c.syncStatus(); c.drawPhotos(); c.setAwTitle(); },
@@ -219,6 +219,22 @@
     afterSetup: function (ctx) {
       var root = ctx.root, form = ctx.form;
       var $ = function (id) { return root.getElementById(id); };
+
+      /* ---- plain-text AI listing assistant ---- */
+      var assistantBtn = $('listingAssistantBtn'), prompt = $('listingPrompt'), assistantMsg = $('listingAssistantMsg');
+      if (assistantBtn) assistantBtn.addEventListener('click', function () {
+        var text = prompt.value.trim(); if (!text) { assistantMsg.textContent = MK.L('Describe what you want to list first.', 'Eleza unachotaka kutangaza kwanza.'); prompt.focus(); return; }
+        assistantBtn.disabled = true; assistantMsg.textContent = MK.L('Reading and filling your listing…', 'Inasoma na kujaza tangazo lako…');
+        ctx.api('POST', '/api/ai/listing-fields', { text: text, lang: MK.lang() }).then(function (r) {
+          ctx.fill({ title: r.title || '', commodity: r.commodity || '', grade: r.grade || '', unit: r.unit || 'kg', quantityKg: r.quantityKg || '', pricePerKg: r.pricePerKg || '', location: r.location || '', status: r.status || 'available', description: r.description || '', expiryDays: r.expiryDays || 2 });
+          form.dispatchEvent(new Event('input')); ctx.expiryLimit(); assistantMsg.textContent = MK.L('Fields filled. Review and adjust anything before saving.', 'Sehemu zimejazwa. Kagua na rekebisha kabla ya kuhifadhi.');
+        }).catch(function (e) {
+          var match = text.match(/(\d+(?:\.\d+)?)\s*(?:kg|kilo)/i), price = text.match(/(\d+(?:\.\d+)?)\s*(?:ksh|=)/i), grade = text.match(/\b([ABC])\b/i);
+          var commodity = (text.match(/\b(bananas?|tomatoes?|potatoes?|onions?|mangoes?|maize|rice|beans|fish|eggs|milk|cabbages?|carrots?)\b/i) || [])[0] || '';
+          ctx.fill({ commodity: commodity, grade: grade ? grade[1].toUpperCase() : '', quantityKg: match ? match[1] : '', pricePerKg: price ? price[1] : '', description: text });
+          assistantMsg.textContent = MK.L('Basic details filled. Add or adjust the remaining fields.', 'Maelezo ya msingi yamejazwa. Ongeza au rekebisha sehemu zilizobaki.');
+        }).finally(function () { assistantBtn.disabled = false; });
+      });
 
       /* ---- autowrite (sends the current language) ---- */
       var btn = $('autowriteBtn');
@@ -252,6 +268,24 @@
         warn.hidden = !(editing && sel.value === 'sold');
       };
       sel.addEventListener('change', ctx.syncStatus);
+
+      /* ---- expiry: hint text and plan-based max days ---- */
+      var expirySel = $('sfExpiry'), expiryHint = $('expiryHint');
+      ctx.expiryLimit = function () {
+        var days = Number(expirySel.value || 0);
+        var u = MK.me || meCache;
+        var plan = u ? String(u.plan || 'free').toLowerCase() : 'free';
+        var maxDays = { free: 7, biashara: 30, agribusiness: 90 }[plan] || 7;
+        if (days > 0 && days > maxDays) {
+          expirySel.value = maxDays;
+          days = maxDays;
+        }
+        var hint = days === 0 ? MK.L('No expiry. Listing stays live until you change its status.', 'Hakuna muda. Tangazo litaendelea hadi utabadilisha hali.') :
+          MK.L(days + ' day(s) from now.', 'Siku ' + days + ' kutoka sasa.');
+        expiryHint.textContent = hint;
+      };
+      expirySel.addEventListener('change', ctx.expiryLimit);
+      ctx.expiryLimit();
 
       /* ---- photos, limited by the plan ---- */
       var input = $('photoInput'), grid = $('pgrid'), countEl = $('photoCount'), msg = $('photoMsg');
@@ -382,6 +416,14 @@
       var a = end(v.origin, loaded && loaded.origin, loaded && loaded.pickup_lat, loaded && loaded.pickup_lng);
       var b = end(v.destination, loaded && loaded.destination, loaded && loaded.dest_lat, loaded && loaded.dest_lng);
       return Object.assign({}, v, { pickupLat: a[0], pickupLng: a[1], destLat: b[0], destLng: b[1] });
+    },
+    onFill: function (ctx) {
+      var vehicle = ctx.form.elements.vehicle;
+      if (vehicle && vehicle.value) {
+        var val = String(vehicle.value).trim(), exists = false;
+        for (var i = 0; i < vehicle.options.length; i++) if (vehicle.options[i].value.toLowerCase() === val.toLowerCase()) exists = true;
+        if (!exists) { var o = document.createElement('option'); o.value = val; o.textContent = val; vehicle.appendChild(o); vehicle.value = val; }
+      }
     },
     afterSetup: function (ctx) {
       var dl = ctx.root.getElementById('townList');

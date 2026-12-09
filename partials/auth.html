@@ -15,6 +15,13 @@
     <div class="panel" id="loginPanel">
       <h1 data-t="liH">Welcome back</h1>
       <p class="muted" data-t="liP">Log in to manage your listings and routes.</p>
+      <div class="role-grid login-roles" id="loginRoleGrid" role="radiogroup" aria-label="Account type">
+        <button class="role-card" type="button" role="radio" data-role="mkulima" aria-checked="true"><span class="role-icon">🌱</span><span class="role-txt"><b data-t="rM">Mkulima</b><small data-t="rMp">Farmer, grower, herder or fisher</small></span><span class="radio" aria-hidden="true"></span></button>
+        <button class="role-card" type="button" role="radio" data-role="seller" aria-checked="false"><span class="role-icon">🛒</span><span class="role-txt"><b data-t="rS">Seller</b><small data-t="rSp">Trader or market vendor</small></span><span class="radio" aria-hidden="true"></span></button>
+        <button class="role-card" type="button" role="radio" data-role="buyer" aria-checked="false"><span class="role-icon">🧺</span><span class="role-txt"><b data-t="rB">Buyer</b><small data-t="rBp">Buy produce or source supplies</small></span><span class="radio" aria-hidden="true"></span></button>
+        <button class="role-card" type="button" role="radio" data-role="transporter" aria-checked="false"><span class="role-icon">🚚</span><span class="role-txt"><b data-t="rT">Transporter</b><small data-t="rTp">Lorry, pickup or motorbike owner</small></span><span class="radio" aria-hidden="true"></span></button>
+        <button class="role-card" type="button" role="radio" data-role="agribusiness" aria-checked="false"><span class="role-icon">🏢</span><span class="role-txt"><b data-t="rA">Agribusiness</b><small data-t="rAp">Co-operative, aggregator or supplier</small></span><span class="radio" aria-hidden="true"></span></button>
+      </div>
       <form id="loginForm" class="auth-form" novalidate>
         <label><span data-t="email">Email</span><input type="email" name="email" placeholder="you@example.com" autocomplete="email" required></label>
         <label><span data-t="pw">Password</span>
@@ -30,16 +37,11 @@
       <h1 data-t="suH">Create your account</h1>
       <p class="muted" data-t="suP">Free to join. Choose how you will use Mkulima Market.</p>
       <div class="role-grid" id="roleGrid" role="radiogroup" aria-label="Account type">
-        <button class="role-card" type="button" role="radio" data-role="seller" aria-checked="true">
-          <span class="role-icon"><svg viewBox="0 0 24 24"><path d="M12 22V12M12 12C12 7 15 4 21 4c0 5-3 8-9 8ZM12 15c0-4-2.5-6.5-8-6.5 0 4.5 2.5 6.5 8 6.5Z"/></svg></span>
-          <span class="role-txt"><b data-t="rS">Seller</b><small data-t="rSp">Farmer, fisher, herder or trader</small></span>
-          <span class="radio" aria-hidden="true"></span>
-        </button>
-        <button class="role-card" type="button" role="radio" data-role="transporter" aria-checked="false">
-          <span class="role-icon"><svg viewBox="0 0 24 24"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2M15 18H9M19 18h2a1 1 0 0 0 1-1v-3.7a1 1 0 0 0-.2-.6l-3.3-4.1a1 1 0 0 0-.8-.4H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg></span>
-          <span class="role-txt"><b data-t="rT">Transporter</b><small data-t="rTp">Lorry, pickup or motorbike owner</small></span>
-          <span class="radio" aria-hidden="true"></span>
-        </button>
+        <button class="role-card" type="button" role="radio" data-role="mkulima" aria-checked="true"><span class="role-icon">🌱</span><span class="role-txt"><b data-t="rM">Mkulima</b><small data-t="rMp">Farmer, grower, herder or fisher</small></span><span class="radio" aria-hidden="true"></span></button>
+        <button class="role-card" type="button" role="radio" data-role="seller" aria-checked="false"><span class="role-icon">🛒</span><span class="role-txt"><b data-t="rS">Seller</b><small data-t="rSp">Trader or market vendor</small></span><span class="radio" aria-hidden="true"></span></button>
+        <button class="role-card" type="button" role="radio" data-role="buyer" aria-checked="false"><span class="role-icon">🧺</span><span class="role-txt"><b data-t="rB">Buyer</b><small data-t="rBp">Buy produce or source supplies</small></span><span class="radio" aria-hidden="true"></span></button>
+        <button class="role-card" type="button" role="radio" data-role="transporter" aria-checked="false"><span class="role-icon">🚚</span><span class="role-txt"><b data-t="rT">Transporter</b><small data-t="rTp">Lorry, pickup or motorbike owner</small></span><span class="radio" aria-hidden="true"></span></button>
+        <button class="role-card" type="button" role="radio" data-role="agribusiness" aria-checked="false"><span class="role-icon">🏢</span><span class="role-txt"><b data-t="rA">Agribusiness</b><small data-t="rAp">Co-operative, aggregator or supplier</small></span><span class="radio" aria-hidden="true"></span></button>
       </div>
       <form id="signupForm" class="auth-form" novalidate>
         <label><span data-t="name">Full name</span><input type="text" name="fullName" placeholder="e.g. Amina Wambui" autocomplete="name" required></label>

@@ -103,3 +103,12 @@ fieldset.photos legend{font-size:14px;font-weight:700;padding:0 8px;color:var(--
 .btn.addph svg{width:20px;height:20px}
 .hint.msg:empty{display:none}
 .hint.msg a,.hint a{color:var(--accent);font-weight:800}
+.ai-listing-helper{display:grid;gap:12px;padding:18px;border:1.5px solid var(--ai-line);border-radius:18px;background:var(--ai-bg);margin-bottom:2px}
+.ai-listing-head{display:flex;gap:12px;align-items:flex-start}
+.ai-listing-head h2{margin:0;font:700 18px/1.2 'Bai Jamjuree',sans-serif;color:var(--ink)}
+.ai-listing-head p{margin:4px 0 0;color:var(--mute);font:400 14px/1.45 'Bai Jamjuree',sans-serif}
+.ai-listing-icon{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:var(--g600);color:#fff;flex:none}
+.ai-listing-helper textarea{font-family:'Bai Jamjuree',sans-serif;font-weight:400}
+.ai-listing-helper .btn{justify-self:start}
+.ai-listing-helper h2,.stack-form label,.stack-form .btn{font-family:'Bai Jamjuree',sans-serif;font-weight:700}
+.stack-form input,.stack-form select,.stack-form textarea,.hint{font-family:'Bai Jamjuree',sans-serif;font-weight:400}

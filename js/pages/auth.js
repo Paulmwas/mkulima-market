@@ -4,13 +4,13 @@
   var $ = function (i) { return root.getElementById(i); };
   var userKey = "mkulima_user";
   var roleKey = "mkulima_selected_role";
-  var ROLES = ["seller", "transporter"];
+  var ROLES = ["mkulima", "seller", "buyer", "transporter", "agribusiness"];
   var lang = "en";
   var SW = {
     artQ: "Uza mavuno yako, jaza lori lako, na ulipwe kwa haki.", artS: "Wakulima, wavuvi, wafugaji na wasafirishaji kote Kenya.",
     liH: "Karibu tena", liP: "Ingia kusimamia matangazo na njia zako.", email: "Barua pepe", pw: "Nenosiri", pwPh: "Weka nenosiri lako", liB: "Ingia",
     noAcc: "Huna akaunti?", toSign: "Jisajili",
-    suH: "Fungua akaunti yako", suP: "Ni bure. Chagua jinsi utakavyotumia Mkulima Market.", rS: "Muuzaji", rSp: "Mkulima, mvuvi, mfugaji au mfanyabiashara", rT: "Msafirishaji", rTp: "Mwenye lori, pickup au pikipiki",
+    suH: "Fungua akaunti yako", suP: "Ni bure. Chagua jinsi utakavyotumia Mkulima Market.", rM: "Mkulima", rMp: "Mkulima, mchungaji, mvuvi au mkulima wa mimea", rS: "Muuzaji", rSp: "Mfanyabiashara au muuzaji wa soko", rB: "Mnunuzi", rBp: "Nunua mazao au pembejeo", rT: "Msafirishaji", rTp: "Mwenye lori, pickup au pikipiki", rA: "Kilimo cha biashara", rAp: "Vyama, wakusanyaji, kampuni au wauzaji wa pembejeo",
     name: "Jina kamili", phone: "Simu", pwNew: "Angalau herufi 8", suB: "Fungua akaunti", haveAcc: "Una akaunti tayari?", toLog: "Ingia"
   };
   var MSG = {
@@ -33,7 +33,7 @@
   // Role choice (seller or transporter only)
   var cards = root.querySelectorAll(".role-card");
   function setRole(role) {
-    if (ROLES.indexOf(role) < 0) role = "seller";
+    if (ROLES.indexOf(role) < 0) role = "mkulima";
     try { sessionStorage.setItem(roleKey, role); } catch (e) {}
     cards.forEach(function (c) { c.setAttribute("aria-checked", c.dataset.role === role ? "true" : "false"); c.tabIndex = c.dataset.role === role ? 0 : -1; });
   }
@@ -47,7 +47,7 @@
       setRole(n.dataset.role); n.focus();
     });
   });
-  setRole(getRole() || "seller");
+  setRole(getRole() || "mkulima");
 
   // Show / hide password
   root.querySelectorAll(".eye").forEach(function (b) {
@@ -80,7 +80,7 @@
     if (empty) return fail(form, m.req, empty);
     if (!emailRe.test(f.email.value.trim())) return fail(form, m.email, f.email);
     if (f.password.value.length < 8) return fail(form, m.pw, f.password);
-    var role = getRole() || "seller";
+    var role = getRole() || "mkulima";
     busy(form, true);
     post("/api/register", { fullName: f.fullName.value.trim(), email: f.email.value.trim(), phone: f.phone.value.trim(), password: f.password.value, role: role })
       .then(function () {
@@ -98,8 +98,8 @@
     if (!f.email.value.trim()) return fail(loginForm, m.req, f.email);
     if (!f.password.value) return fail(loginForm, m.req, f.password);
     busy(loginForm, true);
-    post("/api/login", { email: f.email.value.trim(), password: f.password.value })
-      .then(function (d) { saveLocalUser(d.user || { email: f.email.value.trim() }); location.hash = "#/dashboard"; })
+    post("/api/login", { email: f.email.value.trim(), password: f.password.value, role: getRole() || "mkulima" })
+      .then(function (d) { saveLocalUser(d.user || { email: f.email.value.trim(), role: getRole() || "mkulima" }); location.hash = "#/dashboard"; })
       .catch(function (err) { fail(loginForm, err.message || m.log, f.password); })
       .then(function () { busy(loginForm, false); });
   });
@@ -113,3 +113,5 @@
 
   mode();
 })(window.__r.auth);
+
+// Testing role choice: Mkulima, Seller, Buyer, Transporter or Agribusiness
