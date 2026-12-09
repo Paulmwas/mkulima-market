@@ -128,6 +128,13 @@
     .stat .k { font-size: 13px; font-weight: 700; color: var(--muted); }
     .stat .v { font-size: 2rem; font-weight: 800; letter-spacing: -0.03em; line-height: 1.15; margin-top: 4px; color: var(--mint); }
     .stat .v small { font-size: 1rem; color: var(--muted); font-weight: 700; }
+    .grouph { margin: 22px 0 10px; font-size: 13px; font-weight: 700; color: var(--muted); }
+    .attn { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+    .attn a { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: var(--r); border: 1px solid var(--line); background: var(--card); color: inherit; text-decoration: none; min-height: 56px; }
+    .attn a:hover, .attn a:focus-visible { border-color: #fbbf24; outline: none; }
+    .attn .n { font-size: 1.6rem; font-weight: 800; color: #fbbf24; min-width: 2ch; }
+    .attn .t { font-weight: 700; } .attn .d { font-size: 12.5px; color: var(--muted); }
+    .attn .ok { grid-column: 1 / -1; padding: 14px 16px; border-radius: var(--r); border: 1px dashed var(--line); color: var(--muted); }
     .stat .s { margin-top: 2px; font-size: 12.5px; color: var(--muted); }
     .grid2 { align-items: start; display: grid; grid-template-columns: 1.6fr 1fr; gap: 20px; }
     .chart { width: 100%; height: auto; display: block; }
@@ -235,11 +242,13 @@
 
       <!-- Overview -->
       <section id="sec-overview" data-sec="overview" aria-labelledby="secTitle">
+        <div id="attn" class="attn" aria-label="Needs your attention"></div>
+        <h3 class="grouph">Platform at a glance</h3>
         <div id="statCards" class="cards"></div>
         <div class="grid2">
           <div class="panel"><h3>New sign-ups, last 14 days</h3><div class="pbody" id="signups"></div></div>
           <div class="panel">
-            <h3><span class="grow">Database</span><span class="live" id="dbLive">live</span></h3>
+            <h3><span class="grow">Platform totals</span><span class="live" id="dbLive">live</span></h3>
             <div class="pbody">
               <dl class="dl" id="dbList"></dl>
               <div style="display:flex;align-items:center;gap:10px;margin-top:14px;flex-wrap:wrap">
@@ -536,29 +545,40 @@
       toast(e.message, true);
     }
   }
+    function roleSummary(s) {
+      var r = s.roles || { seller: s.sellers, buyer: s.buyers, transporter: s.transporters };
+      var names = { mkulima: 'mkulima', seller: 'seller', buyer: 'buyer', transporter: 'transporter', agribusiness: 'agribusiness' };
+      var parts = Object.keys(names).filter(function (k) { return r[k]; }).map(function (k) { return names[k] + ' ' + fmtN(r[k]); });
+      return parts.length ? parts.join(' / ') : 'no users yet';
+    }
   function renderOverview() {
     const s = state.stats; if (!s) { setBox('statCards', '<div class="loading" role="status" style="grid-column:1/-1">Loading...</div>'); return; }
     const plans = s.plans || {};
     const planTxt = ['free', 'biashara', 'agribusiness'].map((p) => p + ' ' + fmtN(plans[p])).join(' / ');
+    const pend = [
+      [num(s.badgesPending), 'Blue badge requests', 'Review and verify', '#badges'],
+      [num(s.advertsPending), 'Adverts awaiting approval', 'Approve or reject', '#adverts']
+    ].filter((p) => p[0] > 0);
+    setBox('attn', pend.length ? pend.map((p) => '<a href="' + p[3] + '"><span class="n">' + fmtN(p[0]) + '</span><span><span class="t">' + esc(p[1]) + '</span><br><span class="d">' + esc(p[2]) + '</span></span></a>').join('') : '<div class="ok">Nothing is waiting for you. New badge requests and adverts will show up here.</div>');
     const cards = [
-      ['Users', s.users, 'seller ' + fmtN(s.sellers) + ' / buyer ' + fmtN(s.buyers) + ' + transporter ' + fmtN(s.transporters), '#34d399'],
-      ['Listings', fmtN(s.activeListings) + ' <small>/ ' + fmtN(s.listings) + '</small>', 'active / all listings', '#2dd4bf'],
-      ['Routes', s.routes, 'transporter routes', '#10b981'],
-      ['Listing views', s.views, 'total page views', '#8af0c4'],
-      ['Thumbs', s.votes, 'likes and dislikes', '#bef264'],
-      ['Ratings', s.ratings, 'user ratings', '#fbbf24'],
-      ['Follows', s.follows, 'follow links', '#7ec5ff'],
-      ['Photos', s.photos, 'listing photos', '#5eead4'],
+      ['Users', s.users, roleSummary(s), '#34d399'],
+      ['Listings', fmtN(s.activeListings) + ' <small>/ ' + fmtN(s.listings) + '</small>', 'active / all listings', '#34d399'],
+      ['Routes', s.routes, 'transporter routes', '#34d399'],
+      ['Listing views', s.views, 'total page views', '#34d399'],
+      ['Thumbs', s.votes, 'likes and dislikes', '#34d399'],
+      ['Ratings', s.ratings, 'user ratings', '#34d399'],
+      ['Follows', s.follows, 'follow links', '#34d399'],
+      ['Photos', s.photos, 'listing photos', '#34d399'],
       ['Quote requests', s.quotes, 'transport quotes', '#34d399'],
-      ['New users (7 days)', s.newUsers7d, 'signed up this week', '#2dd4bf'],
-      ['Blue badges', fmtN(s.badgesActive) + ' <small>active</small>', fmtN(s.badgesPending) + ' request(s) pending', '#60a5fa'],
-      ['Adverts', fmtN(s.advertsActive) + ' <small>active</small>', fmtN(s.advertsPending) + ' pending approval', '#f0abfc'],
-      ['Plans', '', planTxt, '#8af0c4']
+      ['New users (7 days)', s.newUsers7d, 'signed up this week', '#34d399'],
+      ['Blue badges', fmtN(s.badgesActive) + ' <small>active</small>', 'verified sellers', '#34d399'],
+      ['Adverts', fmtN(s.advertsActive) + ' <small>live</small>', 'approved and running', '#34d399'],
+      ['Plans', '', planTxt, '#34d399']
     ];
     setBox('statCards', cards.map((c) => '<div class="stat" style="--c:' + c[3] + '"><div class="k">' + esc(c[0]) + '</div><div class="v">' +
       (c[1] === '' ? '<small>users per plan</small>' : (typeof c[1] === 'number' || /^\d+$/.test(String(c[1])) ? fmtN(c[1]) : c[1])) + '</div><div class="s">' + esc(c[2]) + '</div></div>').join(''));
     renderSignups(s.signups || []);
-    const db = [['users', s.users], ['listings', s.listings], ['routes', s.routes], ['ratings', s.ratings], ['follows', s.follows], ['listing_views', s.views], ['listing_votes', s.votes], ['listing_images', s.photos], ['quote_requests', s.quotes], ['notifications', s.notifications]];
+    const db = [['Users', s.users], ['Listings', s.listings], ['Transport routes', s.routes], ['Ratings', s.ratings], ['Follows', s.follows], ['Listing views', s.views], ['Likes and dislikes', s.votes], ['Listing photos', s.photos], ['Quote requests', s.quotes], ['Notifications sent', s.notifications]];
     setBox('dbList', db.map((r) => '<dt>' + esc(r[0]) + '</dt><dd>' + fmtN(r[1]) + '</dd>').join(''));
     $('lastRefresh').textContent = state.refreshedAt ? 'Last refreshed ' + state.refreshedAt.toLocaleTimeString('en-GB') : '';
   }
@@ -574,7 +594,7 @@
       const d = parseDate(r.date);
       const lab = d ? d.getDate() + ' ' + d.toLocaleDateString('en-GB', { month: 'short' }) : '';
       svg += '<g><title>' + esc(lab + ': ' + c + ' sign-up(s)') + '</title>' + (h ? '<rect class="b" x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + h.toFixed(1) + '" rx="4"/>' : '') +
-        '<text class="val" x="' + (x + bw / 2).toFixed(1) + '" y="' + (y - 6).toFixed(1) + '" text-anchor="middle">' + c + '</text>' +
+        (c ? '<text class="val" x="' + (x + bw / 2).toFixed(1) + '" y="' + (y - 6).toFixed(1) + '" text-anchor="middle">' + c + '</text>' : '') +
         '<text x="' + (x + bw / 2).toFixed(1) + '" y="' + (H - 12) + '" text-anchor="middle">' + esc(i % 2 === 0 || rows.length < 8 ? lab : '') + '</text></g>';
     });
     svg += '</svg>';
