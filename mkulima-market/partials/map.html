@@ -1,0 +1,77 @@
+<header>
+  <div class="w">
+    <h1 data-t="h1">Map</h1>
+    <p id="lead"></p>
+    <div class="hint" id="shareHint" hidden>
+      <span data-t="hint">Share your location so buyers and transporters can find you</span>
+      <button class="btn sm" type="button" id="hintGps" data-t="gps">Use my location</button>
+    </div>
+  </div>
+</header>
+
+<section>
+  <div class="w">
+    <h2 data-t="mapH">Discover what is near you</h2>
+    <div class="ctl">
+      <button class="btn" type="button" id="gps"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="8"/></svg><span data-t="gps">Use my location</span></button>
+      <label class="sel"><span class="vh" data-t="town">Town</span><select id="town" data-a="townA" aria-label="Town"></select></label>
+      <button class="btn o" type="button" id="saveLoc" hidden data-t="save">Save this point as my location</button>
+    </div>
+    <div class="chips" id="rad" role="group"></div>
+    <div class="err" id="gerr" role="status" aria-live="polite"></div>
+    <div class="m cur" id="cur" aria-live="polite"></div>
+    <div class="err" id="dataErr" role="alert"></div>
+    <div class="grid">
+      <div class="mapw">
+        <div class="lg" role="group" data-a="legend" aria-label="Legend">
+          <label><input type="checkbox" data-ly="s" checked><i class="k s1"></i><span id="lgS"></span></label>
+          <label><input type="checkbox" data-ly="b" checked><i class="k b1"></i><span id="lgB"></span></label>
+          <label><input type="checkbox" data-ly="t" checked><i class="k t1"></i><span id="lgT"></span></label>
+          <span class="k r1"><span data-t="lgRoute">Transporter route</span></span>
+        </div>
+        <div class="mapbox">
+          <div id="leafletMap" class="leaflet-map" role="application" data-a="mapA" aria-label="Map"></div>
+          <div class="mapfail" id="mapFail" hidden></div>
+          <div class="tilewarn" id="tileWarn" hidden role="status"></div>
+        </div>
+        <small data-t="mapNote">Tap or click the map to set a point. Locations are approximate (about 1 km) to protect privacy, and distances are straight-line, not by road.</small>
+      </div>
+      <div>
+        <div class="m cnt" id="cnt" aria-live="polite"></div>
+        <div class="list" id="list"></div>
+      </div>
+    </div>
+    <div class="feature-strip">
+      <div class="feature-box green">
+        <span class="fb-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg></span>
+        <strong data-t="f1h">Nearby</strong>
+        <span data-t="f1p">See sellers, buyers and transporters around you, and what is on offer.</span>
+      </div>
+      <div class="feature-box orange">
+        <span class="fb-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z"/><path d="m14.5 12.5 2-2"/><path d="m11.5 9.5 2-2"/><path d="m8.5 6.5 2-2"/><path d="m17.5 15.5 2-2"/></svg></span>
+        <strong data-t="f2h">Distance</strong>
+        <span data-t="f2p">Pick a search radius and see the straight-line distance to each place.</span>
+      </div>
+      <div class="feature-box blue">
+        <span class="fb-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg></span>
+        <strong data-t="f3h">Transport</strong>
+        <span data-t="f3p">Find a transporter by route and vehicle, then request a quote.</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="alt" id="transporters">
+  <div class="w">
+    <h2 data-t="trH">Transporters</h2>
+    <p class="m intro" data-t="trP">Search transporters by name, route, vehicle or town, then ask for a quote for your load.</p>
+    <form class="tr-search" id="transporterSearchForm">
+      <label class="tr-field" for="transporterSearch"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><span class="vh" data-t="search">Search</span><input type="search" id="transporterSearch" data-p="trSearch" placeholder="Search transporter, route, vehicle or town"></label>
+      <button class="btn tr-search-btn" type="submit" data-t="search">Search</button>
+      <label class="tr-vehicle" for="vehicleFilter"><span class="vh" data-t="vehicle">Vehicle</span><select id="vehicleFilter"></select></label>
+    </form>
+    <div class="res" id="transporterList" aria-live="polite"></div>
+  </div>
+</section>
+
+<footer><div class="w" data-t="foot">Positions on this map are approximate (about 1 km). Distances are straight lines; real road distance and travel time will be longer. Map data (c) OpenStreetMap contributors.</div></footer>

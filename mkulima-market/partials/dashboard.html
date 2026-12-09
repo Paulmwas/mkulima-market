@@ -1,0 +1,150 @@
+<section class="dash" id="top">
+  <aside class="dash-sidebar" id="sideNav" aria-label="Dashboard navigation">
+    <a class="dash-brand" href="#/dashboard">Mkulima Market</a>
+    <nav class="dash-nav">
+      <div class="nav-group">
+        <h2 class="nav-group-label">Main</h2>
+        <button class="nav-link nav-active" type="button" data-dashboard-page-link="overview" aria-current="page">Dashboard</button>
+        <button class="nav-link" type="button" data-dashboard-page-link="listings">My listings</button>
+        <a class="nav-link" href="#/seller-form">Add listing</a>
+      </div>
+      <div class="nav-group">
+        <h2 class="nav-group-label">Market &amp; Reach</h2>
+        <a class="nav-link" href="#/ai">Market insights</a>
+        <a class="nav-link" href="#/map">Map</a>
+        <button class="nav-link" type="button" data-dashboard-page-link="badge">Blue badge</button>
+        <button class="nav-link" type="button" data-dashboard-page-link="adverts">Adverts &amp; sponsors</button>
+        <button class="nav-link" type="button" data-dashboard-page-link="notifications">Notifications</button>
+        <button class="nav-link" type="button" data-dashboard-page-link="routes">Transport routes</button>
+      </div>
+      <div class="nav-group">
+        <h2 class="nav-group-label">Account</h2>
+        <a class="nav-link" href="#/profile">My profile</a>
+        <button class="nav-link" type="button" data-dashboard-page-link="plan">Plan &amp; pricing</button>
+        <button class="nav-link" type="button" data-dashboard-page-link="location">Set my location</button>
+      </div>
+    </nav>
+  </aside>
+  <button class="sidebar-backdrop" id="sidebarBackdrop" type="button" aria-label="Close navigation" hidden></button>
+
+  <main class="dash-main">
+  <div class="col">
+    <header class="head">
+      <button class="sidebar-toggle" id="sidebarToggle" type="button" aria-label="Toggle dashboard navigation" aria-controls="sideNav" aria-expanded="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+      <div class="head-main">
+        <h1 id="dashGreeting">Hello</h1>
+        <div class="pills" id="headPills"></div>
+      </div>
+      <div class="head-actions">
+        <a class="btn primary" id="primaryAction" href="#/seller-form" hidden><span id="primaryLabel">Add listing</span></a>
+        <a class="btn outline" href="#/profile" data-t="myProfile">My profile</a>
+        <button class="btn outline" id="logoutBtn" type="button" data-t="logout">Log out</button>
+      </div>
+    </header>
+
+    <p id="dashStatus" class="dash-status" role="status" aria-live="polite"></p>
+
+    <div class="dash-pages" id="dashPages">
+    <section class="dash-page is-active" data-dashboard-page="overview" aria-label="Dashboard overview">
+    <section class="stats" id="stats" aria-label="Overview" data-a="overview"><div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div></section>
+
+    <section class="card role-actions" id="roleActions"></section>
+
+    <section class="card" id="chartCard">
+      <div class="skel tall"></div>
+    </section>
+    </section>
+
+    <section class="dash-page" data-dashboard-page="badge" aria-label="Blue badge" hidden>
+    <section class="card" id="badgeCard">
+      <div class="skel tall"></div>
+    </section>
+    </section>
+
+    <section class="dash-page" data-dashboard-page="adverts" aria-label="Adverts and sponsors" hidden>
+    <section class="card" id="adCard">
+      <h2 data-t="adsTitle">Adverts and sponsored listings</h2>
+      <p class="sub" data-t="adsIntro">Our team reviews every request and confirms details and price before it goes live.</p>
+      <div class="two">
+        <form id="advertForm" class="box" novalidate>
+          <h3 data-t="createAdvert">Create an advert</h3>
+          <label>
+            <span data-t="advTitle">Title</span>
+            <input name="title" maxlength="80" required autocomplete="off">
+          </label>
+          <label>
+            <span data-t="advText">Text (optional)</span>
+            <textarea name="body" rows="3" maxlength="300"></textarea>
+          </label>
+          <label>
+            <span data-t="advLink">Link (optional, must start with https://)</span>
+            <input name="linkUrl" type="url" maxlength="200" inputmode="url" data-p="linkPh" placeholder="https://" autocomplete="off">
+          </label>
+          <button class="btn primary" type="submit" data-t="sendRequest">Send request</button>
+        </form>
+        <form id="sponsorForm" class="box" novalidate>
+          <h3 data-t="sponsorTitle">Sponsor a listing</h3>
+          <p class="hint" data-t="sponsorHint">Sponsored listings appear first in the marketplace.</p>
+          <label>
+            <span data-t="sponsorPick">Choose one of your listings</span>
+            <select name="listingId" id="sponsorSelect"></select>
+          </label>
+          <button class="btn primary" type="submit" id="sponsorBtn" data-t="sendRequest">Send request</button>
+        </form>
+      </div>
+      <h3 class="sub-h" data-t="myRequests">My requests</h3>
+      <div id="advertList"></div>
+    </section>
+    </section>
+
+    <section class="dash-page" data-dashboard-page="notifications" aria-label="Notifications" hidden>
+    <section class="card" id="notifCard">
+      <div class="card-head">
+        <h2 data-t="notifTitle">Notifications</h2>
+        <button class="btn small outline" id="markAll" type="button" data-t="markAll">Mark all read</button>
+      </div>
+      <div id="notifList"><div class="skel"></div></div>
+    </section>
+    </section>
+
+    <section class="dash-page" data-dashboard-page="listings" aria-label="My listings" hidden>
+    <section class="card" id="listingsCard">
+      <div class="card-head">
+        <h2 data-t="myListings">My listings</h2>
+        <a class="btn small outline" href="#/seller-form" data-t="addListing">Add listing</a>
+      </div>
+      <div id="listingGrid" class="stack"><div class="skel"></div></div>
+    </section>
+    </section>
+
+    <section class="dash-page" data-dashboard-page="routes" aria-label="Transport routes" hidden>
+    <section class="card" id="routesCard">
+      <div class="card-head" id="routesHead">
+        <h2 data-t="myRoutes">My transport routes</h2>
+        <a class="btn small outline" href="#/transporter-form" data-t="addRoute">Add route</a>
+      </div>
+      <div id="routeGrid" class="stack"><div class="skel"></div></div>
+      <div id="quotes"></div>
+    </section>
+    </section>
+
+    <section class="dash-page" data-dashboard-page="plan" aria-label="Plan and pricing" hidden>
+    <section class="card" id="planCard"></section>
+    </section>
+
+    <section class="dash-page" data-dashboard-page="location" aria-label="Set my location" hidden>
+    <section class="card" id="locCard">
+      <h2 data-t="locTitle">Set my location</h2>
+      <p class="sub" data-t="locText">Saving where you are helps buyers and transporters find you on the Map.</p>
+      <div class="row">
+        <button class="btn outline" id="locBtn" type="button" data-t="locBtn">Use my current location</button>
+        <a class="link" href="#/map" data-t="openMap">Open the Map</a>
+      </div>
+    </section>
+    </section>
+    </div>
+  </div>
+  </main>
+</section>

@@ -1,0 +1,31 @@
+<section class="marketplace" id="top">
+  <div class="w">
+    <header class="mk-head">
+      <div>
+        <p class="eyebrow" data-t="mkEyebrow">Marketplace</p>
+        <h1 data-t="mkTitle">Browse all listings</h1>
+      </div>
+      <a class="btn primary" href="#/ai" data-t="mkAi">Ask Mkulima AI</a>
+    </header>
+
+    <form class="mk-search" id="mkSearch" role="search">
+      <label for="mkQuery" class="mk-field mk-field-prod"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+        <span class="sr" data-t="mkSearchLabel">Produce</span>
+        <input id="mkQuery" type="search" data-p="mkSearchPh" placeholder="Potatoes, fish, maize…" autocomplete="off">
+      </label>
+      <label for="mkPlace" class="mk-field mk-field-place"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+        <span class="sr" data-t="mkPlaceLabel">Town or market</span>
+        <input id="mkPlace" type="search" data-p="mkPlacePh" placeholder="Town or market" autocomplete="off">
+      </label>
+      <button class="btn primary" type="submit" data-t="mkSearchBtn">Search</button>
+    </form>
+
+    <div class="mk-cats" id="mkCats" role="group" aria-label="Listing categories"></div>
+    <p class="mk-count" id="mkCount" aria-live="polite"></p>
+    <div class="mk-grid" id="mkGrid" aria-live="polite"></div>
+    <div class="mk-empty" id="mkEmpty" hidden>
+      <h2 data-t="mkEmptyTitle">No listings found</h2>
+      <p data-t="mkEmptyText">Try another search or category.</p>
+    </div>
+  </div>
+</section>
