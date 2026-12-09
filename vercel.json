@@ -2,7 +2,7 @@
   "version": 2,
   "functions": {
     "api/index.js": {
-      "includeFiles": "{index.html,admin.html,manifest.webmanifest,sw.js,css/**,js/**,partials/**,assets/**,lib/**}",
+      "includeFiles": "{views/**,admin.html,manifest.webmanifest,sw.js,css/**,js/**,partials/**,assets/**,lib/**}",
       "maxDuration": 30
     }
   },

@@ -142,7 +142,7 @@ lib/ai.js              Ask Mkulima AI (Gemini function calling) and Auto-write
 lib/kb.js              Knowledge base: table, full-text index, seed articles, search, admin CRUD
 lib/crud.js            Update/delete routes for listings, routes, profile, account, admin users
 lib/seed.js            Demo data (npm run seed)
-index.html             App shell: top bar, PWA meta, one container per view
+views/index.html       App shell: top bar, PWA meta, one container per view
 partials/*.html        Markup for each view (home, map, ai, auth, dashboard, forms)
 css/*.css              Styles for each view (each view runs in its own shadow DOM)
 js/main.js             Loads views, versioned URLs, service worker, install button

@@ -14,6 +14,16 @@ function view(page, name) {
   return page.locator('#v-' + name);
 }
 
+// The dashboard is a sidebar layout: My listings, Notifications, Transport routes, Blue badge... are separate panels.
+// Open one (expanding the sidebar first on small screens) and wait for it to show.
+async function openDashboardPage(page, name) {
+  const d = view(page, 'dashboard');
+  const link = d.locator('[data-dashboard-page-link="' + name + '"]');
+  if (!(await link.isVisible())) await d.locator('#sidebarToggle').click();
+  await link.click();
+  await expect(d.locator('[data-dashboard-page="' + name + '"]')).toBeVisible();
+}
+
 // Log in through the API; the session cookie is shared with the page.
 async function login(page, who) {
   const res = await page.request.post('/api/login', { data: { email: USERS[who] || who, password: DEMO_PASSWORD } });
@@ -38,4 +48,4 @@ function unique(prefix) {
   return prefix + '-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 }
 
-module.exports = { DEMO_PASSWORD, USERS, ADMIN, view, login, watchErrors, unique };
+module.exports = { DEMO_PASSWORD, USERS, ADMIN, view, login, openDashboardPage, watchErrors, unique };

@@ -1,6 +1,6 @@
 // UI checks for the newer features: nav, bilingual pages, listing detail, status colours, dashboard, badge, notifications.
 const { test, expect } = require('@playwright/test');
-const { view, login, watchErrors } = require('./helpers');
+const { view, login, openDashboardPage, watchErrors } = require('./helpers');
 
 async function firstListingId(page) {
   const rows = await (await page.request.get('/api/marketplace/listings')).json();
@@ -65,9 +65,12 @@ test('dashboard shows stats, badge card and notifications for a seller', async (
   await page.goto('/#/dashboard');
   const d = view(page, 'dashboard');
   await expect(d.locator('#stats .stat').first()).toBeVisible();
+  await openDashboardPage(page, 'badge');
   await expect(d.locator('#badgeCard')).toContainText('2,000');
   await expect(d.locator('#badgeCard')).toContainText(/6 months|six months/i);
+  await openDashboardPage(page, 'notifications');
   await expect(d.locator('#notifCard')).toBeVisible();
+  await openDashboardPage(page, 'adverts');
   await expect(d.locator('#adCard')).toBeVisible();
   expect(errors).toEqual([]);
 });

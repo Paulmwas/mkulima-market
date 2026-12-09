@@ -710,8 +710,8 @@
     const rows = state.ratings || [];
     $('ratingCount').textContent = rows.length + ' rating(s)';
     if (!rows.length) { setBox('ratingsBox', '<div class="empty">No ratings yet.</div>'); return; }
-    setBox('ratingsBox', '<div class="tw"><table class="stack"><thead><tr><th>Rated user</th><th>Comment</th><th>Date</th><th>Actions</th></tr></thead><tbody>' + rows.map((r) =>
-        '<tr>' + cell('Rated user', '<strong class="wrap-text">' + esc(r.user_name) + '</strong><span class="sub">' + esc(r.user_email) + '</span>') +
+    setBox('ratingsBox', '<div class="tw"><table class="stack"><thead><tr><th>Rated user</th><th>Comment</th><th>Date</th><th>Actions</th></tr></thead><tbody>' + rows.map((r) => {
+        return '<tr>' + cell('Rated user', '<strong class="wrap-text">' + esc(r.user_name) + '</strong><span class="sub">' + esc(r.user_email) + '</span>') +
         cell('Comment', r.comment ? '<span class="wrap-text">' + esc(r.comment) + '</span>' : '<span class="muted">no comment</span>') + cell('Date', esc(fmtDate(r.created_at))) +
         cell('Actions', '<button class="btn sm danger" type="button" data-act="del-rating" data-id="' + Number(r.id) + '">Delete rating</button>', 'nolabel') + '</tr>';
     }).join('') + '</tbody></table></div>');

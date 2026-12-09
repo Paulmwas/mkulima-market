@@ -86,7 +86,7 @@ function computeAssetVersion() {
     hash.update(f).update(String(stat.size)).update(String(stat.mtimeMs));
   }));
   // The service worker and manifest change the cache too.
-  ['sw.js', 'manifest.webmanifest', 'index.html'].forEach((f) => {
+  ['sw.js', 'manifest.webmanifest', 'views/index.html'].forEach((f) => {
     const full = path.join(__dirname, f);
     if (fs.existsSync(full)) hash.update(f).update(String(fs.statSync(full).mtimeMs));
   });
@@ -1184,8 +1184,14 @@ app.get(/\.[a-z0-9]+$/i, (req, res) => res.status(404).send('Not found'));
 
 // App shell for every other path (hash routing happens in the browser).
 app.get(/^(.*)$/, (req, res) => {
-  res.setHeader('Cache-Control', 'no-cache');
-  res.type('html').send(renderTemplate('index.html'));
+  try {
+    const html = renderTemplate('views/index.html');
+    res.setHeader('Cache-Control', 'no-cache');
+    res.type('html').send(html);
+  } catch (err) {
+    console.error('Failed to render the app shell:', err);
+    res.status(500).type('text').send('Internal Server Error');
+  }
 });
 
 async function start() {

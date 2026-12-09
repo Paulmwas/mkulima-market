@@ -1,6 +1,6 @@
 // Create, read, update and delete through the real UI: account, listings, routes, profile.
 const { test, expect } = require('@playwright/test');
-const { view, login, unique } = require('./helpers');
+const { view, login, openDashboardPage, unique } = require('./helpers');
 
 test('register a new seller account from the sign-up form', async ({ page }) => {
   await page.goto('/#/signup');
@@ -34,6 +34,7 @@ test('seller creates, edits, changes status of and deletes a listing', async ({ 
 
   // Read (dashboard)
   const d = view(page, 'dashboard');
+  await openDashboardPage(page, 'listings');
   const card = d.locator('.listing-card', { hasText: title });
   await expect(card).toBeVisible();
 
@@ -46,6 +47,7 @@ test('seller creates, edits, changes status of and deletes a listing', async ({ 
   await f.locator('#sfSubmit').click();
   await expect(f.locator('#formStatus')).toContainText('Listing updated');
   await page.goto('/#/dashboard');
+  await openDashboardPage(page, 'listings');
   await expect(card.locator('.price')).toContainText('KSh 28');
 
   // Status change from the dashboard
@@ -75,7 +77,7 @@ test('transporter creates, edits and deletes a route', async ({ page }) => {
   await page.goto('/#/transporter-form');
   const f = view(page, 'transporter-form');
   await f.locator('input[name="routeName"]').fill(name);
-  await f.locator('input[name="vehicle"]').fill('Canter');
+  await f.locator('select[name="vehicle"]').selectOption('Lorry');
   await f.locator('input[name="origin"]').fill('Nyeri');
   await f.locator('input[name="destination"]').fill('Nairobi');
   await f.locator('input[name="capacityKg"]').fill('3000');
@@ -84,6 +86,7 @@ test('transporter creates, edits and deletes a route', async ({ page }) => {
   await expect(page).toHaveURL(/#\/dashboard/);
 
   const d = view(page, 'dashboard');
+  await openDashboardPage(page, 'routes');
   const card = d.locator('#routeGrid .listing-card', { hasText: name });
   await expect(card).toBeVisible();
   await card.getByRole('link', { name: 'Edit' }).click();
@@ -91,6 +94,7 @@ test('transporter creates, edits and deletes a route', async ({ page }) => {
   await f.locator('#tfSubmit').click();
   await expect(f.locator('#formStatus')).toContainText('Route updated');
   await page.goto('/#/dashboard');
+  await openDashboardPage(page, 'routes');
   await expect(card.locator('.price')).toContainText('KSh 110');
 
   await card.getByRole('button', { name: 'Delete' }).click();
@@ -122,6 +126,7 @@ test('marking a listing sold out deletes it', async ({ page }) => {
   await f.locator('#sfSubmit').click();
   await expect(page).toHaveURL(/#\/dashboard/);
   const d = view(page, 'dashboard');
+  await openDashboardPage(page, 'listings');
   const card = d.locator('.listing-card', { hasText: title });
   await card.locator('select[data-act="status"]').selectOption('sold');
   await card.getByRole('button', { name: /Yes, sold out/ }).click();
