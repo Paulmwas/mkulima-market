@@ -112,3 +112,5 @@ fieldset.photos legend{font-size:14px;font-weight:700;padding:0 8px;color:var(--
 .ai-listing-helper .btn{justify-self:start}
 .ai-listing-helper h2,.stack-form label,.stack-form .btn{font-family:'Bai Jamjuree',sans-serif;font-weight:700}
 .stack-form input,.stack-form select,.stack-form textarea,.hint{font-family:'Bai Jamjuree',sans-serif;font-weight:400}
+/* Opened inside the dashboard: the dashboard supplies the page title, breadcrumb and spacing. */
+:host(.framed) .form-shell{padding:4px 0 48px;min-height:0}

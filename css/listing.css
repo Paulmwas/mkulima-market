@@ -101,3 +101,5 @@ button,select{font-family:inherit}
 .confirm .row{align-items:center}
 
 /* Listing-detail engagement styles remain below */
+/* Opened inside the dashboard: the dashboard supplies the page title, breadcrumb and spacing. */
+:host(.framed) .ls{padding:4px 0 48px;min-height:0}

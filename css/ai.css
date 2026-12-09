@@ -290,3 +290,6 @@ footer{padding:36px 0;color:var(--mute);font-size:14px;background:var(--bg)}
   .bl{white-space:normal;line-height:1.2;overflow-wrap:anywhere}
 }
 @media(prefers-reduced-motion:reduce){.scroll{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+/* Opened inside the dashboard: the dashboard supplies the page title, breadcrumb and spacing. */
+:host(.framed) .app{padding:0 0 16px}
+:host(.framed) .app-in{height:calc(100dvh - 170px);min-height:520px}

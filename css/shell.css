@@ -86,6 +86,8 @@ html[data-theme=dark] .bp-f{color:var(--g300)}
 .view{display:none;padding-top:calc(68px + env(safe-area-inset-top,0px))}.view.on{display:block}
 body.dashboard-active #sn{display:none}
 body.dashboard-active #v-dashboard{padding-top:0}
+/* pages opened inside the dashboard (slotted into it) have no site navbar to clear */
+#v-dashboard>.view{padding-top:0}#v-dashboard>.view.on{min-height:100%}
 body.dashboard-active{overflow:hidden}
 
 @media(max-width:1020px){

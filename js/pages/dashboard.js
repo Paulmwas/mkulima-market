@@ -19,7 +19,7 @@
     gWork: 'Kazi yako', gGrow: 'Kuza biashara', gAccount: 'Akaunti',
     nOverview: 'Muhtasari', nListings: 'Orodha zangu', nRoutes: 'Njia za usafiri', nNotifs: 'Arifa',
     nInsights: 'Taarifa za soko', nMap: 'Ramani', nBadge: 'Beji ya buluu', nAdverts: 'Matangazo na udhamini',
-    nPlan: 'Mpango na bei', nProfile: 'Wasifu wangu', nLocation: 'Weka eneo langu',
+    nMarket: 'Sokoni', nPlan: 'Mpango na bei', nProfile: 'Wasifu wangu', nLocation: 'Weka eneo langu',
     'a:overview': 'Muhtasari', 'p:linkPh': 'https://'
   };
   var T = MK.i18n(root, SW, function () { renderAll(); });
@@ -535,8 +535,49 @@
     }, { enableHighAccuracy: false, timeout: 15000, maximumAge: 60000 });
   });
 
+  /* ---------------- workspace: other pages open inside the dashboard ---------------- */
+  var WORK = {
+    'seller-form': { section: 'listings', nav: 'listings', title: function (id) { return id ? L('Edit listing', 'Hariri tangazo') : L('Add listing', 'Ongeza tangazo'); } },
+    'transporter-form': { section: 'routes', nav: 'routes', title: function (id) { return id ? L('Edit route', 'Hariri njia') : L('Add route', 'Ongeza njia'); } },
+    profile: { nav: 'profile', title: function (id) { return !id || (MK.me && String(MK.me.id) === String(id)) ? L('My profile', 'Wasifu wangu') : L('Profile', 'Wasifu'); } },
+    listing: { section: 'listings', nav: 'listings', title: function () { return L('Listing', 'Tangazo'); } },
+    map: { nav: 'map', title: function () { return L('Map', 'Ramani'); } },
+    ai: { nav: 'ai', title: function () { return L('Market insights', 'Taarifa za soko'); } },
+    marketplace: { nav: 'marketplace', title: function () { return L('Marketplace', 'Sokoni'); } }
+  };
+  var SECTION = { listings: ['My listings', 'Orodha zangu'], routes: ['Transport routes', 'Njia za usafiri'] };
+  function crumb(label, page) {
+    return '<li><a href="#/dashboard"' + (page ? ' data-crumb-page="' + page + '"' : '') + '>' + esc(label) + '</a></li>';
+  }
+  function onFrame(d) {
+    var framed = !!(d && d.framed), w = framed && WORK[d.view];
+    $('top').classList.toggle('work-mode', !!w);
+    $('workArea').hidden = !w;
+    if (!w) {
+      if (S.work) { S.work = false; $('crumbs').hidden = true; if (MK.me) renderHead(); setPage(S.page); }
+      return;
+    }
+    var parts = String(d.hash || '').replace(/^#\/?/, '').split('/'), id = parts[1] || '', title = w.title(id);
+    S.work = true;
+    var items = crumb(L('Dashboard', 'Dashibodi')) + (w.section ? crumb(L(SECTION[w.section][0], SECTION[w.section][1]), w.section) : '') +
+      '<li aria-current="page"><span>' + esc(title) + '</span></li>';
+    $('crumbs').innerHTML = '<ol>' + items + '</ol>'; $('crumbs').hidden = false;
+    $('dashGreeting').textContent = title;
+    $('headPills').innerHTML = ''; $('primaryAction').hidden = true;
+    root.querySelectorAll('.nav-link').forEach(function (l) { l.classList.remove('nav-active'); l.removeAttribute('aria-current'); });
+    var on = root.querySelector(w.nav && ['ai', 'map', 'profile', 'marketplace'].indexOf(w.nav) >= 0 ? '.nav-link[data-route="' + w.nav + '"]' : '.nav-link[data-dashboard-page-link="' + w.nav + '"]');
+    if (on) { on.classList.add('nav-active'); on.setAttribute('aria-current', 'page'); }
+    $('workArea').scrollTop = 0;
+    say('');
+    if (window.matchMedia('(max-width:760px)').matches) setSidebarOpen(false);
+  }
+  document.addEventListener('mk:frame', function (e) { onFrame(e.detail); });
+  root.addEventListener('click', function (e) {
+    var c = e.target.closest('[data-crumb-page]'); if (c) S.pendingPage = c.dataset.crumbPage;
+  });
+
   /* ---------------- events ---------------- */
-  document.addEventListener('mk:route', function (e) { if (e.detail && e.detail.view === 'dashboard') { say(''); setPage('overview'); setSidebarOpen(!window.matchMedia('(max-width:760px)').matches); S.badgeOpen = false; load(); } });
+  document.addEventListener('mk:route', function (e) { if (e.detail && e.detail.view === 'dashboard') { say(''); setPage(S.pendingPage || 'overview'); S.pendingPage = null; setSidebarOpen(!window.matchMedia('(max-width:760px)').matches); S.badgeOpen = false; load(); } });
   document.addEventListener('mk:auth', function () { if (active() && MK.me) load(); });
   document.addEventListener('mk:notifications-read', function () {
     if (!active()) return;

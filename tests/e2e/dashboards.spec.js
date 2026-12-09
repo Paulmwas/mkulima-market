@@ -128,3 +128,27 @@ test('desktop: the hamburger collapses and restores the sidebar without hiding t
   await expect(d.locator('#sideNav')).toBeVisible();
   await expect(d.locator('#dashGreeting')).toBeVisible();
 });
+
+// Once you are in the dashboard, its pages open inside it: the sidebar stays, there is a breadcrumb back,
+// and the public site navbar never takes over.
+test('pages opened from the dashboard stay inside the dashboard', async ({ page }) => {
+  await login(page, 'seller');
+  await page.goto('/#/dashboard');
+  await expect(page.locator('#v-dashboard')).toHaveClass(/on/);
+  for (const hash of ['#/seller-form', '#/profile', '#/map', '#/ai', '#/marketplace']) {
+    await page.evaluate((h) => { location.hash = h; }, hash);
+    await expect.poll(() => page.evaluate(() => {
+      const dash = document.getElementById('v-dashboard');
+      const inner = [...dash.children].find((c) => c.classList.contains('on'));
+      return !!inner && document.body.classList.contains('dashboard-active') && !!dash.shadowRoot.querySelector('#sideNav');
+    }), { message: hash }).toBe(true);
+    const crumb = await page.evaluate(() => document.getElementById('v-dashboard').shadowRoot.querySelector('#crumbs a')?.textContent);
+    expect(crumb, hash).toMatch(/Dashboard/);
+  }
+  // The breadcrumb returns to the dashboard, not the home page.
+  await page.evaluate(() => document.getElementById('v-dashboard').shadowRoot.querySelector('#crumbs a').click());
+  await expect(page).toHaveURL(/#\/dashboard$/);
+  // Leaving to the public site un-frames it again.
+  await page.evaluate(() => { location.hash = '#/home'; });
+  await expect.poll(() => page.evaluate(() => document.body.classList.contains('dashboard-active'))).toBe(false);
+});

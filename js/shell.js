@@ -51,12 +51,40 @@
   }
   document.addEventListener("mk:session-refresh", function () { refreshSession(); });
 
-  var view = "home";
+  var view = "home", curKey = "home";
+
+  /* Workspace frame: once you are signed in and working from your dashboard, the pages you open
+     (add/edit listing, routes, profile, map, market insights, marketplace, a listing) appear inside the
+     dashboard, next to its sidebar, instead of taking you out to the public site. */
+  var FRAME_ALWAYS = { "seller-form": 1, "transporter-form": 1, profile: 1 };
+  var FRAME_CTX = { listing: 1, map: 1, ai: 1, marketplace: 1 };
+  var inWorkspace = false;
+  try { inWorkspace = sessionStorage.getItem("mk-ws") === "1"; } catch (e) { /* private mode */ }
+  function applyFrame() {
+    var signedIn = !!window.MK.me;
+    if (view === "dashboard") inWorkspace = true;
+    else if (FRAME_ALWAYS[view]) { if (signedIn) inWorkspace = true; }
+    else if (!FRAME_CTX[view]) inWorkspace = false;
+    try { sessionStorage.setItem("mk-ws", inWorkspace ? "1" : "0"); } catch (e) { /* ignore */ }
+    var framed = signedIn && view !== "dashboard" && !!(FRAME_ALWAYS[view] || (FRAME_CTX[view] && inWorkspace));
+    var dash = $("v-dashboard"), host = $("v-" + view);
+    if (framed) {
+      host._home = host._home || { p: host.parentNode, n: host.nextSibling };
+      if (host.parentNode !== dash) { host.slot = "work"; dash.appendChild(host); }
+    } else if (host.parentNode === dash && host._home) {
+      host.removeAttribute("slot");
+      var h = host._home;
+      h.p.insertBefore(host, h.n && h.n.parentNode === h.p ? h.n : null);
+    }
+    document.querySelectorAll(".view").forEach(function (e) { e.classList.toggle("on", e.id == "v-" + view || (framed && e.id == "v-dashboard")); e.classList.toggle("framed", framed && e.id == "v-" + view); });
+    document.body.classList.toggle("dashboard-active", view === "dashboard" || framed);
+    document.dispatchEvent(new CustomEvent("mk:frame", { detail: { framed: framed, view: view, key: curKey, hash: location.hash } }));
+  }
+
   function show(k) {
-    view = R[k][0];
-    document.body.classList.toggle("dashboard-active", view === "dashboard");
+    view = R[k][0]; curKey = k;
     var s = R[k][1];
-    document.querySelectorAll(".view").forEach(function (e) { e.classList.toggle("on", e.id == "v-" + view); });
+    applyFrame();
     setActive(NAV[k] || "");
     $("sn").classList.remove("open");
     $("hb").setAttribute("aria-expanded", "false");
@@ -85,6 +113,7 @@
     show(k);
     refreshSession().then(function (u) {
       if (mine !== token) return;
+      applyFrame(); // the session is known now: open signed-in pages inside the dashboard
       // Already signed in? The log-in and sign-up screens send you to your dashboard.
       if (u && (k == "login" || k == "signup" || k == "auth")) location.replace("#/dashboard");
     });

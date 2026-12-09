@@ -139,3 +139,8 @@ footer{padding:28px 0 40px;color:var(--mute);font-size:14px;border-top:1px solid
 .tr-vehicle:hover,.tr-vehicle:focus-within{box-shadow:var(--shadow),inset 0 0 0 2px var(--g400)}
 :host([data-theme=dark]) .tr-field,:host([data-theme=dark]) .tr-vehicle{background:var(--surf);color:var(--ink)}:host([data-theme=dark]) .tr-field input{color:var(--ink)}:host([data-theme=dark]) .tr-field:hover,:host([data-theme=dark]) .tr-field:active,:host([data-theme=dark]) .tr-field:focus-within{background:var(--g900);color:var(--g300)}
 @media(max-width:760px){.tr-search{grid-template-columns:1fr}.tr-field,.tr-search-btn,.tr-vehicle{width:100%}.tr-search-btn{min-height:52px}.grid{grid-template-columns:1fr;gap:16px}.leaflet-map{height:420px;min-height:300px}.list{max-height:none;min-height:auto;max-height:50vh}}
+/* Opened inside the dashboard: the dashboard supplies the page title, breadcrumb and spacing. */
+:host(.framed) header{background:none;color:var(--ink);padding:0 0 12px}
+:host(.framed) header h1{display:none}
+:host(.framed) header p{margin:0;color:var(--mute)}
+:host(.framed) .leaflet-map{height:calc(100dvh - 340px);min-height:420px}
