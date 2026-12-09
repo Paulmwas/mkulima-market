@@ -98,8 +98,8 @@
     if (!f.email.value.trim()) return fail(loginForm, m.req, f.email);
     if (!f.password.value) return fail(loginForm, m.req, f.password);
     busy(loginForm, true);
-    post("/api/login", { email: f.email.value.trim(), password: f.password.value, role: getRole() || "mkulima" })
-      .then(function (d) { saveLocalUser(d.user || { email: f.email.value.trim(), role: getRole() || "mkulima" }); location.hash = "#/dashboard"; })
+    post("/api/login", { email: f.email.value.trim(), password: f.password.value })
+      .then(function (d) { saveLocalUser(d.user || { email: f.email.value.trim() }); location.hash = "#/dashboard"; })
       .catch(function (err) { fail(loginForm, err.message || m.log, f.password); })
       .then(function () { busy(loginForm, false); });
   });

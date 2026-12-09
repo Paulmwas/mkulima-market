@@ -114,7 +114,10 @@
     .panel > h3 .grow { flex: 1; }
     .pbody { padding: 16px 18px; }
     .toolbar { display: flex; gap: 12px; flex-wrap: wrap; align-items: end; padding: 14px 18px; border-bottom: 1px solid var(--line); }
-    .toolbar .field { margin: 0; min-width: 150px; flex: 1 1 150px; }
+    .toolbar .field { margin: 0; min-width: 150px; flex: 0 1 240px; }
+    .acts .btn.danger { margin-left: auto; }
+    #kbBox .empty { padding: 22px; border: 1px dashed var(--line); border-radius: var(--r); text-align: left; }
+    .kb-form-h { margin: 0 0 12px; font-size: 15px; }
     .seg { display: inline-flex; flex-wrap: wrap; gap: 6px; }
     .seg button { min-height: 36px; padding: 5px 13px; border-radius: 999px; border: 1px solid var(--line2); background: transparent; color: var(--muted); font-weight: 700; font-size: 13px; cursor: pointer; transition: background 140ms, color 140ms; }
     .seg button:hover { background: rgba(138,240,196,0.1); color: var(--ink); }
@@ -170,7 +173,7 @@
     .chip.info, .chip.paused, .chip.ended, .chip.transporter { background: rgba(126,197,255,0.13); color: var(--blue); }
     .chip.teal, .chip.buyer { background: rgba(45,212,191,0.14); color: var(--teal); }
 
-    .kb-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 20px; align-items: start; }
+    .kb-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, 440px); gap: 20px; align-items: start; }
     .kb-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     .item-note { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-top: 8px; }
 
@@ -328,10 +331,11 @@
               <div class="tw" id="kbBox"></div>
               <form id="kbForm" novalidate>
                 <input type="hidden" id="kbId">
+                <h4 class="kb-form-h" id="kbFormH">Write an article</h4>
                 <div class="field"><label for="kbTitle">Title</label><input id="kbTitle" type="text" required maxlength="160"></div>
                 <div class="kb-row">
                   <div class="field"><label for="kbLang">Language</label><select id="kbLang"><option value="en">English</option><option value="sw">Kiswahili</option></select></div>
-                  <div class="field"><label for="kbCategory">Category</label><input id="kbCategory" type="text" maxlength="200" placeholder="selling, safety, post-harvest"></div>
+                  <div class="field"><label for="kbCategory">Category</label><input id="kbCategory" type="text" maxlength="200" placeholder="e.g. selling, safety"></div>
                 </div>
                 <div class="field"><label for="kbTags">Search tags</label><input id="kbTags" type="text" maxlength="200" placeholder="extra words people may search for"></div>
                 <div class="field"><label for="kbSource">Source</label><input id="kbSource" type="text" maxlength="200" placeholder="Who wrote or verified this"></div>
@@ -750,7 +754,7 @@
       '<tr><td><strong class="wrap-text">' + esc(a.title) + '</strong><span class="sub">' + esc(a.category || '') + '</span></td><td>' + esc(a.lang) + '</td><td>' + chip(a.published ? 'yes' : 'no', a.published ? 'good' : 'info') + '</td>' +
       '<td><div class="acts"><button class="btn sm" type="button" data-act="kb-edit" data-id="' + Number(a.id) + '">Edit</button><button class="btn sm danger" type="button" data-act="kb-del" data-id="' + Number(a.id) + '">Delete</button></div></td></tr>').join('') + '</tbody></table>');
   }
-  function resetKb() { $('kbForm').reset(); $('kbId').value = ''; $('kbSave').textContent = 'Create article'; }
+  function resetKb() { $('kbForm').reset(); $('kbId').value = ''; $('kbSave').textContent = 'Create article'; $('kbFormH').textContent = 'Write an article'; }
   $('kbReset').addEventListener('click', resetKb);
   $('kbForm').addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -845,7 +849,7 @@
       case 'kb-edit': {
         const x = state.kb.find((r) => Number(r.id) === id); if (!x) return;
         $('kbId').value = x.id; $('kbTitle').value = x.title; $('kbLang').value = x.lang; $('kbCategory').value = x.category || ''; $('kbTags').value = x.tags || '';
-        $('kbSource').value = x.source || ''; $('kbBody').value = x.body; $('kbPublished').checked = !!x.published; $('kbSave').textContent = 'Update article';
+        $('kbSource').value = x.source || ''; $('kbBody').value = x.body; $('kbPublished').checked = !!x.published; $('kbFormH').textContent = 'Edit article'; $('kbSave').textContent = 'Update article';
         $('kbTitle').focus(); $('kbForm').scrollIntoView({ behavior: 'smooth', block: 'center' }); return;
       }
       case 'kb-del': {

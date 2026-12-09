@@ -505,7 +505,7 @@ app.post('/api/register', authLimiter, async (req, res) => {
 
 app.post('/api/login', authLimiter, async (req, res) => {
   try {
-    const { email, password, role: requestedRole } = req.body || {};
+    const { email, password } = req.body || {};
     if (!email || !password) {
       return res.status(400).json({ error: 'Email and password are required' });
     }
@@ -520,11 +520,8 @@ app.post('/api/login', authLimiter, async (req, res) => {
       return res.status(401).json({ error: 'Invalid credentials' });
     }
 
-    let role = user.role;
-    if (requestedRole && ROLES.includes(requestedRole) && requestedRole !== role) {
-      await run('UPDATE users SET role = ? WHERE id = ?', [requestedRole, user.id]);
-      role = requestedRole;
-    }
+    // Logging in never changes who you are: the role is chosen at sign-up (and by an admin).
+    const role = user.role;
 
     await regenerateSession(req);
     req.session.userId = user.id;
