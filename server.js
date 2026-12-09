@@ -1,5 +1,4 @@
 const express = require('express');
-const session = require('express-session');
 const bcrypt = require('bcryptjs');
 const compression = require('compression');
 const helmet = require('helmet');
@@ -174,19 +173,32 @@ function clearPublicCache() {
   for (const key of apiCache.keys()) apiCache.delete(key);
 }
 
-// ---- Sessions: httpOnly, sameSite, secure in production ----
-app.use(session({
-  name: 'mkulima.sid',
-  secret: SESSION_SECRET,
-  resave: false,
-  saveUninitialized: false,
-  cookie: {
-    maxAge: 1000 * 60 * 60 * 24 * 7,
-    httpOnly: true,
-    sameSite: 'lax',
-    secure: IS_PROD
-  }
-}));
+// ---- Sessions: stateless, stored in a signed httpOnly JWT cookie (works on serverless, no shared memory) ----
+// req.session keeps the same shape the routes already use (userId, user, isAdmin, adminEmail, regenerate, destroy).
+// The cookie is re-issued automatically when the session data changed during the request.
+const onHeaders = require('on-headers');
+const SESSION_FIELDS = ['userId', 'user', 'isAdmin', 'adminEmail'];
+const snapshot = (sess) => JSON.stringify(SESSION_FIELDS.map((k) => sess[k] ?? null));
+
+app.use((req, res, next) => {
+  const claims = getSessionUser(req) || {};
+  const sess = {};
+  SESSION_FIELDS.forEach((k) => { if (claims[k] != null) sess[k] = claims[k]; });
+  const initial = snapshot(sess);
+  let destroyed = false;
+  Object.defineProperties(sess, {
+    regenerate: { value(cb) { SESSION_FIELDS.forEach((k) => delete sess[k]); cb(); } },
+    destroy: { value(cb) { SESSION_FIELDS.forEach((k) => delete sess[k]); destroyed = true; if (cb) cb(); } }
+  });
+  req.session = sess;
+  onHeaders(res, () => {
+    if (destroyed) return clearSessionCookie(res);
+    if (snapshot(sess) === initial) return;
+    if (!sess.userId && !sess.isAdmin) return clearSessionCookie(res);
+    setSessionCookie(res, { userId: sess.userId, user: sess.user, isAdmin: !!sess.isAdmin, adminEmail: sess.adminEmail });
+  });
+  next();
+});
 
 const JWT_SECRET = process.env.JWT_SECRET || SESSION_SECRET || 'mkulima-development-secret';
 
@@ -265,8 +277,12 @@ const features = require('./lib/features')(app, { run, get, all, requireAuth, re
 
 async function initDatabase() {
   if (USING_POSTGRES) {
-    await run('ALTER TABLE users DROP CONSTRAINT IF EXISTS users_role_check');
-    await run("ALTER TABLE users ADD CONSTRAINT users_role_check CHECK (role IN ('mkulima', 'seller', 'buyer', 'transporter', 'agribusiness'))");
+    // Only rewrite the role constraint when it is missing or outdated (avoids table locks on every cold start).
+    const roleCheck = await get("SELECT pg_get_constraintdef(oid) AS def FROM pg_constraint WHERE conname = 'users_role_check' AND conrelid = 'users'::regclass");
+    if (!roleCheck || !String(roleCheck.def).includes('agribusiness')) {
+      await run('ALTER TABLE users DROP CONSTRAINT IF EXISTS users_role_check');
+      await run("ALTER TABLE users ADD CONSTRAINT users_role_check CHECK (role IN ('mkulima', 'seller', 'buyer', 'transporter', 'agribusiness'))");
+    }
     await kb.init();
     await features.init();
     return;

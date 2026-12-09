@@ -1,0 +1,13 @@
+.env
+mkulima.db*
+node_modules
+tests
+test-results
+playwright-report
+docs
+supabase
+plan-*.md
+test-ai.js
+Dockerfile
+Procfile
+render.yaml
