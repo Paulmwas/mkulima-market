@@ -18,7 +18,7 @@
 
 /* ---------- Layout: sidebar | main ---------- */
 .dash{display:grid;grid-template-columns:264px minmax(0,1fr);height:100%;min-height:0;position:relative}
-.dash.sidebar-collapsed{grid-template-columns:0 minmax(0,1fr)}
+.dash.sidebar-collapsed{grid-template-columns:minmax(0,1fr)} /* the sidebar is display:none, so the content must be the only column */
 .dash.sidebar-collapsed .dash-sidebar{display:none}
 .dash-main{box-sizing:border-box;min-width:0;min-height:0;height:100%;overflow:hidden;padding:24px clamp(18px,3vw,44px) 0;width:100%;max-width:1400px}
 .col{height:100%;min-height:0;display:grid;grid-template-rows:auto auto minmax(0,1fr);gap:18px}

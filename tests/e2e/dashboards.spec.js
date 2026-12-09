@@ -110,3 +110,21 @@ test('admin dashboard: every section fits the screen and can be reached from the
     expect(wide, `admin section "${sec}" scrolls sideways${isMobile ? ' on a phone' : ''}`).toBeFalsy();
   }
 });
+
+test('desktop: the hamburger collapses and restores the sidebar without hiding the content', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'desktop only');
+  await login(page, 'seller');
+  await page.goto('/#/dashboard');
+  const d = view(page, 'dashboard');
+  const toggle = d.locator('#sidebarToggle');
+  await expect(d.locator('#sideNav')).toBeVisible();
+  await toggle.click();
+  await expect(d.locator('#sideNav')).toBeHidden();
+  await expect(d.locator('#dashGreeting')).toBeVisible();
+  const box = await d.locator('.dash-main').boundingBox();
+  expect(box.width).toBeGreaterThan(600); // the content takes the full width instead of collapsing to nothing
+  await expect(d.locator('#stats .stat').first()).toBeVisible();
+  await toggle.click();
+  await expect(d.locator('#sideNav')).toBeVisible();
+  await expect(d.locator('#dashGreeting')).toBeVisible();
+});
