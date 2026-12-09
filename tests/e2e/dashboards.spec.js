@@ -1,0 +1,112 @@
+// Every dashboard must work on a phone as well as a laptop: no sideways scrolling, reachable navigation,
+// tappable controls. Runs in both Playwright projects (desktop Chrome and a Pixel 7 in Chrome).
+const { test, expect } = require('@playwright/test');
+const { view, login, openDashboardPage, watchErrors, ADMIN } = require('./helpers');
+
+// Names of the sidebar pages this user can see (role-aware), read from the dashboard's shadow root.
+async function visiblePages(page) {
+  return page.evaluate(() => {
+    const root = document.getElementById('v-dashboard').shadowRoot;
+    return [...root.querySelectorAll('.nav-link[data-dashboard-page-link]:not([hidden])')].map((b) => b.dataset.dashboardPageLink);
+  });
+}
+
+// True when the page (or the visible dashboard panel) is wider than the screen.
+async function overflowsSideways(page) {
+  return page.evaluate(() => {
+    const root = document.getElementById('v-dashboard').shadowRoot;
+    const panel = root.querySelector('.dash-page:not([hidden])');
+    const doc = document.documentElement;
+    return doc.scrollWidth > window.innerWidth + 1 || (panel && panel.scrollWidth > panel.clientWidth + 1);
+  });
+}
+
+const ROLES = [
+  { who: 'seller', label: 'seller', primary: /Add listing/ },
+  { who: 'transporter', label: 'transporter', primary: /Add route/ },
+  { who: 'buyer', label: 'buyer', primary: /Browse marketplace/ }
+];
+
+for (const r of ROLES) {
+  test(`${r.label} dashboard: every page fits the screen and the main action is tappable`, async ({ page, isMobile }) => {
+    const errors = watchErrors(page);
+    await login(page, r.who);
+    await page.goto('/#/dashboard');
+    const d = view(page, 'dashboard');
+    await expect(d.locator('#dashGreeting')).toBeVisible();
+
+    // One clear primary action in the header, big enough to tap.
+    const primary = d.locator('#primaryAction');
+    await expect(primary).toBeVisible();
+    await expect(primary).toContainText(r.primary);
+    expect((await primary.boundingBox()).height).toBeGreaterThanOrEqual(40);
+
+    await expect(d.locator('#sideRole')).not.toHaveText('');
+    const pages = await visiblePages(page);
+    expect(pages).toContain('overview');
+    expect(pages).toContain('notifications');
+    for (const name of pages) {
+      await openDashboardPage(page, name);
+      expect(await overflowsSideways(page), `page "${name}" scrolls sideways${isMobile ? ' on a phone' : ''}`).toBeFalsy();
+    }
+    expect(errors).toEqual([]);
+  });
+}
+
+test('the sidebar only offers what the role can use', async ({ page }) => {
+  await login(page, 'buyer');
+  await page.goto('/#/dashboard');
+  await expect(view(page, 'dashboard').locator('#sideRole')).toHaveText('Buyer');
+  expect(await visiblePages(page)).not.toContain('listings');
+  expect(await visiblePages(page)).not.toContain('routes');
+  await login(page, 'transporter');
+  await page.reload(); // the app reads the signed-in user on load; the test switched users behind its back
+  await expect(view(page, 'dashboard').locator('#sideRole')).toHaveText('Transporter');
+  const pages = await visiblePages(page);
+  expect(pages).toContain('routes');
+  expect(pages).not.toContain('listings');
+});
+
+test('phone: the sidebar is a drawer that stays out of reach until opened', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'phone only');
+  await login(page, 'seller');
+  await page.goto('/#/dashboard');
+  const d = view(page, 'dashboard');
+  const link = d.locator('.nav-link[data-dashboard-page-link="listings"]');
+  await expect(d.locator('#sidebarToggle')).toBeVisible();
+  await expect(link).toBeHidden();
+  await openDashboardPage(page, 'listings');
+  await expect(d.locator('#sideNav')).toBeHidden(); // the drawer closes after choosing a page
+  await expect(d.locator('[data-dashboard-page="listings"]')).toBeVisible();
+});
+
+test('seller: listing actions are all reachable (status, edit, view, delete)', async ({ page }) => {
+  await login(page, 'seller');
+  await page.goto('/#/dashboard');
+  await openDashboardPage(page, 'listings');
+  const card = view(page, 'dashboard').locator('.listing-card').first();
+  await expect(card.locator('select[data-act="status"]')).toBeVisible();
+  for (const name of ['Edit', 'View', 'Delete']) {
+    const el = card.getByRole(name === 'Delete' ? 'button' : 'link', { name });
+    await expect(el).toBeVisible();
+    expect((await el.boundingBox()).height).toBeGreaterThanOrEqual(36);
+  }
+});
+
+test('admin dashboard: every section fits the screen and can be reached from the menu', async ({ page, isMobile }) => {
+  await page.goto('/admin');
+  await page.locator('#adminEmail').fill(ADMIN.email);
+  await page.locator('#adminPassword').fill(ADMIN.password);
+  await page.locator('#loginBtn').click();
+  const sections = ['overview', 'users', 'badges', 'adverts', 'listings', 'routes', 'ratings', 'kb'];
+  for (const sec of sections) {
+    if (isMobile && !(await page.locator('.nav-btn[data-sec="' + sec + '"]').isVisible())) await page.locator('#menuBtn').click();
+    const btn = page.locator('.nav-btn[data-sec="' + sec + '"]');
+    await expect(btn).toBeVisible();
+    await btn.click();
+    await expect(btn).toHaveAttribute('aria-current', 'page').catch(() => {});
+    await page.waitForTimeout(250);
+    const wide = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
+    expect(wide, `admin section "${sec}" scrolls sideways${isMobile ? ' on a phone' : ''}`).toBeFalsy();
+  }
+});

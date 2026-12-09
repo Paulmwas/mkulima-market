@@ -16,6 +16,10 @@
     myListings: 'Orodha zangu', addRoute: 'Ongeza njia', myRoutes: 'Njia zangu za usafiri',
     locTitle: 'Weka eneo langu', locText: 'Kuhifadhi mahali ulipo kunasaidia wanunuzi na wasafirishaji kukupata kwenye Ramani.',
     locBtn: 'Tumia eneo langu la sasa', openMap: 'Fungua Ramani',
+    gWork: 'Kazi yako', gGrow: 'Kuza biashara', gAccount: 'Akaunti',
+    nOverview: 'Muhtasari', nListings: 'Orodha zangu', nRoutes: 'Njia za usafiri', nNotifs: 'Arifa',
+    nInsights: 'Taarifa za soko', nMap: 'Ramani', nBadge: 'Beji ya buluu', nAdverts: 'Matangazo na udhamini',
+    nPlan: 'Mpango na bei', nProfile: 'Wasifu wangu', nLocation: 'Weka eneo langu',
     'a:overview': 'Muhtasari', 'p:linkPh': 'https://'
   };
   var T = MK.i18n(root, SW, function () { renderAll(); });
@@ -48,7 +52,19 @@
     up: '<path d="M7 10v11H3V10zM7 10l4-8a3 3 0 0 1 3 3v4h6a2 2 0 0 1 2 2.3l-1.4 8A2 2 0 0 1 18.6 21H7"/>',
     down: '<path d="M17 14V3h4v11zM17 14l-4 8a3 3 0 0 1-3-3v-4H4a2 2 0 0 1-2-2.3l1.4-8A2 2 0 0 1 5.4 3H17"/>',
     img: '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/>',
-    cam: '<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3"/>'
+    cam: '<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3"/>',
+    box: '<path d="M21 8l-9-5-9 5v8l9 5 9-5zM3.3 7 12 12l8.7-5M12 22V12"/>',
+    sold: '<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>',
+    users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5a6.5 6.5 0 0 1 3.5 5.5"/>',
+    star: '<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
+    truck: '<path d="M3 6h11v10H3zM14 9h4l3 3v4h-7"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/>',
+    chat: '<path d="M21 12a8 8 0 0 1-11.7 7L3 21l2-5.3A8 8 0 1 1 21 12z"/>',
+    weight: '<path d="M6 8h12l2 12H4zM9 8a3 3 0 1 1 6 0"/>',
+    bell: '<path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10.3 20a1.9 1.9 0 0 0 3.4 0"/>',
+    shield: '<path d="M12 3 4.5 6v6c0 4.5 3.2 7.8 7.5 9 4.3-1.2 7.5-4.5 7.5-9V6z"/><path d="m9 12 2.2 2.2L15 10"/>',
+    alert: '<path d="M12 3 2 20h20zM12 10v5M12 18h.01"/>',
+    check: '<path d="M5 12.5 10 17.5 19 7"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>'
   };
   function pill(txt, cls) { return '<span class="pill ' + (cls || '') + '">' + txt + '</span>'; }
   function n(x) { return MK.num(Number(x || 0)); }
@@ -76,6 +92,11 @@
       (r ? pill(esc(L(r[0], r[1]))) : '') +
       pill(esc(L('Plan: ', 'Mpango: ') + planName()), 'line') +
       (verified ? pill(MK.verified() + esc(L('Verified', 'Amethibitishwa')), 'line') : '');
+    var initials = String(me.fullName || '?').trim().split(/\s+/).slice(0, 2).map(function (w) { return w.charAt(0).toUpperCase(); }).join('');
+    $('sideAvatar').textContent = initials || '?';
+    $('sideName').textContent = me.fullName || '';
+    $('sideRole').textContent = r ? L(r[0], r[1]) : '';
+    applyNav();
     var pa = $('primaryAction'), role = roleOf();
     if (role === 'transporter') { pa.hidden = false; pa.setAttribute('href', '#/transporter-form'); $('primaryLabel').textContent = L('Add route', 'Ongeza njia'); }
     else if (role === 'seller' || role === 'mkulima' || role === 'agribusiness') { pa.hidden = false; pa.setAttribute('href', '#/seller-form'); $('primaryLabel').textContent = role === 'agribusiness' ? L('Add bulk listing', 'Ongeza orodha ya jumla') : role === 'mkulima' ? L('Add harvest listing', 'Ongeza tangazo la mavuno') : L('Add listing', 'Ongeza tangazo'); }
@@ -83,28 +104,53 @@
     else pa.hidden = true;
   }
 
-  /* ---------------- stats ---------------- */
-  function stat(label, val) { return '<div class="stat"><span class="l">' + esc(label) + '</span><strong>' + val + '</strong></div>'; }
+  /* ---------------- navigation: only show what the role can use ---------------- */
+  function applyNav() {
+    var role = roleOf();
+    var gl = $('gGrowLabel'); if (gl) gl.textContent = role === 'buyer' ? L('Explore', 'Gundua') : L('Grow your reach', 'Kuza biashara');
+    root.querySelectorAll('[data-for]').forEach(function (el) {
+      var f = el.dataset.for, show = true;
+      if (f === 'seller') show = isSeller();
+      else if (f === 'transporter') show = isTransporter();
+      else if (f === 'verifiable') show = role !== 'buyer';
+      else if (f === 'notbuyer') show = role !== 'buyer';
+      el.hidden = !show;
+    });
+  }
+  function updateNavMeta() {
+    var c = (S.notifs || []).filter(function (i) { return !i.read; }).length, el = $('navUnread');
+    el.hidden = !c; el.textContent = c > 99 ? '99+' : String(c);
+    el.setAttribute('aria-label', L(c + ' unread', c + ' hazijasomwa'));
+  }
+
+  /* ---------------- stats (KPI cards) ---------------- */
+  function stat(label, val, icon, sub, tone) {
+    return '<div class="stat"><span class="stat-ic" aria-hidden="true">' + svg(IC[icon]) + '</span><div class="stat-body"><span class="l">' + esc(label) + '</span><strong>' + val + '</strong>' +
+      (sub ? '<span class="stat-sub' + (tone ? ' ' + tone : '') + '">' + sub + '</span>' : '') + '</div></div>';
+  }
   function renderStats() {
     var el = $('stats');
     if (S.err.stats) { el.innerHTML = loadErr('stats'); return; }
     var s = S.stats; if (!s) return;
+    if (roleOf() === 'buyer') { el.innerHTML = ''; return; }
     var h = '';
     if (isSeller()) {
-      var sl = s.seller;
-      h += stat(L('Active listings', 'Orodha hai'), n(sl.listings.available + sl.listings.almostOut)) +
-        stat(L('Market insights (last 7 days)', 'Taarifa za soko (siku 7)'), n(sl.views.last7)) +
-        stat(L('Thumbs up', 'Vidole gumba juu'), n(sl.likes)) +
-        stat(L('Thumbs down', 'Vidole gumba chini'), n(sl.dislikes)) +
-        stat(L('Sold out', 'Zilizouzwa'), n(sl.listings.sold));
+      var sl = s.seller, low = Number(sl.listings.almostOut || 0), paused = Number(sl.listings.paused || 0);
+      h += stat(L('Active listings', 'Orodha hai'), n(sl.listings.available + sl.listings.almostOut), 'box',
+          low ? esc(L(low + ' almost out', low + ' zinakaribia kuisha')) : paused ? esc(L(paused + ' paused', paused + ' zimesimamishwa')) : esc(L('All in stock', 'Zote zipo')), low ? 'warn' : '') +
+        stat(L('Views, last 7 days', 'Waliotazama, siku 7'), n(sl.views.last7), 'eye', esc(L(n(sl.views.total) + ' in total', n(sl.views.total) + ' jumla'))) +
+        stat(L('Sold out', 'Zilizouzwa'), n(sl.listings.sold), 'sold', esc(L('Removed from the market', 'Zimeondolewa sokoni'))) +
+        stat(L('Reactions', 'Maoni'), n(sl.likes + sl.dislikes), 'up', esc(L(n(sl.likes) + ' up, ' + n(sl.dislikes) + ' down', n(sl.likes) + ' juu, ' + n(sl.dislikes) + ' chini')));
     }
     if (isTransporter()) {
-      var t = s.transporter;
-      h += stat(L('Routes', 'Njia'), n(t.routes)) + stat(L('Total capacity (kg)', 'Uwezo wote (kg)'), n(t.capacityKg)) +
-        stat(L('Pending quote requests', 'Maombi ya bei yanayosubiri'), n(t.quotes.pending)) + stat(L('Quotes accepted', 'Bei zilizokubaliwa'), n(t.quotes.accepted));
+      var t = s.transporter, pend = Number(t.quotes.pending || 0);
+      h += stat(L('Routes', 'Njia'), n(t.routes), 'truck', esc(L(n(t.capacityKg) + ' kg capacity', 'Uwezo wa kg ' + n(t.capacityKg)))) +
+        stat(L('Quote requests', 'Maombi ya bei'), n(pend), 'chat', pend ? esc(L('Waiting for your reply', 'Yanasubiri jibu lako')) : esc(L('Nothing waiting', 'Hakuna yanayosubiri')), pend ? 'warn' : '') +
+        stat(L('Quotes accepted', 'Bei zilizokubaliwa'), n(t.quotes.accepted), 'check', '');
     }
-    h += stat(L('Followers', 'Wafuasi'), n(s.followers));
-    h += stat(L('Rating', 'Ukadiriaji'), '<span class="rate">' + MK.stars(s.rating && s.rating.avg, s.rating && s.rating.count) + '</span>');
+    h += stat(L('Followers', 'Wafuasi'), n(s.followers), 'users', '');
+    var rc = s.rating && s.rating.count;
+    h += stat(L('Rating', 'Ukadiriaji'), rc ? '<span class="rate">' + MK.stars(s.rating.avg, rc) + '</span>' : '&ndash;', 'star', rc ? '' : esc(L('No ratings yet', 'Bado hakuna ukadiriaji')));
     el.innerHTML = h;
   }
 
@@ -197,7 +243,8 @@
   }
 
   /* ---------------- notifications ---------------- */
-  function renderNotifs() {
+  function renderNotifs() { renderNotifList(); updateNavMeta(); renderRoleActions(); }
+  function renderNotifList() {
     var el = $('notifList');
     if (S.err.notifs) { el.innerHTML = loadErr('notifs'); return; }
     var items = S.notifs; if (!items) return;
@@ -284,14 +331,31 @@
       '</p><a class="link" href="#/home/pricing">' + esc(L('See plans and pricing', 'Tazama mipango na bei')) + '</a>';
   }
 
+  function attnItem(tone, icon, text, hint, page, label) {
+    return '<li class="attn-item"><span class="attn-ic ' + tone + '" aria-hidden="true">' + svg(IC[icon]) + '</span><div class="attn-text"><strong>' + esc(text) + '</strong><span>' + esc(hint) + '</span></div>' +
+      '<button class="btn small outline" type="button" data-dashboard-page-link="' + page + '">' + esc(label) + '</button></li>';
+  }
   function renderRoleActions() {
-    var role = roleOf(), h = '';
-    if (role === 'mkulima') h = '<h2>' + esc(L('Mkulima tools', 'Zana za mkulima')) + '</h2><div class="role-links"><a class="btn primary" href="#/seller-form">' + esc(L('Add harvest listing', 'Ongeza tangazo la mavuno')) + '</a><a class="btn outline" href="#/map">' + esc(L('Find nearby transport', 'Tafuta usafiri karibu')) + '</a><a class="btn outline" href="#/marketplace">' + esc(L('Browse market', 'Tembelea soko')) + '</a></div><p class="fine">' + esc(L('Manage available, almost out, paused and sold stock from My listings.', 'Simamia akiba: inapatikana, karibu kuisha, imesimamishwa na imeuzwa kwenye orodha zangu.')) + '</p>';
-    else if (role === 'seller') h = '<h2>' + esc(L('Seller tools', 'Zana za muuzaji')) + '</h2><div class="role-links"><a class="btn primary" href="#/seller-form">' + esc(L('Add or update listing', 'Ongeza au sasisha tangazo')) + '</a><a class="btn outline" href="#/marketplace">' + esc(L('View marketplace', 'Ona sokoni')) + '</a><a class="btn outline" href="#/home/pricing">' + esc(L('Promotions and plans', 'Matangazo na mipango')) + '</a></div>';
-    else if (role === 'buyer') h = '<h2>' + esc(L('Buyer tools', 'Zana za mnunuzi')) + '</h2><div class="role-links"><a class="btn primary" href="#/marketplace">' + esc(L('Search produce', 'Tafuta mazao')) + '</a><a class="btn outline" href="#/map">' + esc(L('Map, distance and quotes', 'Ramani, umbali na bei')) + '</a><a class="btn outline" href="#/profile">' + esc(L('Followed sellers', 'Wauzaji unaofuata')) + '</a></div>';
-    else if (role === 'transporter') h = '<h2>' + esc(L('Transporter tools', 'Zana za msafirishaji')) + '</h2><div class="role-links"><a class="btn primary" href="#/transporter-form">' + esc(L('Add transport route', 'Ongeza njia ya usafiri')) + '</a><a class="btn outline" href="#/map">' + esc(L('Open transport map', 'Fungua ramani ya usafiri')) + '</a></div><p class="fine">' + esc(L('Indicative cost is not a quote: route rate × straight-line distance.', 'Gharama ya makadirio si bei rasmi: kiasi cha njia × umbali wa mstari ulionyooka.')) + '</p>';
-    else if (role === 'agribusiness') h = '<h2>' + esc(L('Agribusiness tools', 'Zana za biashara ya kilimo')) + '</h2><div class="role-links"><a class="btn primary" href="#/seller-form">' + esc(L('Add bulk catalog listing', 'Ongeza tangazo la orodha kubwa')) + '</a><a class="btn outline" href="#/map">' + esc(L('Supply and route overview', 'Muhtasari wa usambazaji na njia')) + '</a><a class="btn outline" href="#/home/pricing">' + esc(L('Partner promotion', 'Utangazaji wa mshirika')) + '</a></div><p class="fine">' + esc(L('Higher plan capacity is available through Agribusiness pricing.', 'Uwezo mkubwa wa mipango unapatikana kwa bei ya Agribusiness.')) + '</p>';
-    $('roleActions').innerHTML = h;
+    var role = roleOf(), items = [], el = $('roleActions');
+    var listings = S.listings || [], s = S.stats;
+    var low = listings.filter(function (l) { return l.status === 'almost_out'; }).length;
+    var paused = listings.filter(function (l) { return l.status === 'paused'; }).length;
+    var soon = listings.filter(function (l) { return l.expires_at && new Date(l.expires_at) - Date.now() < 2 * 864e5 && new Date(l.expires_at) > Date.now(); }).length;
+    var unread = (S.notifs || []).filter(function (i) { return !i.read; }).length;
+    var bs = S.badge && S.badge.status, pend = s && s.transporter ? Number(s.transporter.quotes.pending || 0) : 0;
+    if (low) items.push(attnItem('warn', 'alert', L(low + (low === 1 ? ' listing is almost out' : ' listings are almost out'), 'Orodha ' + low + ' zinakaribia kuisha'), L('Update the stock so buyers see the right amount.', 'Sasisha akiba ili wanunuzi waone kiasi sahihi.'), 'listings', L('Review', 'Kagua')));
+    if (soon) items.push(attnItem('warn', 'alert', L(soon + (soon === 1 ? ' listing expires within 2 days' : ' listings expire within 2 days'), 'Orodha ' + soon + ' zinaisha ndani ya siku 2'), L('Renew or edit them to keep them in the marketplace.', 'Zisasishe ili ziendelee kuonekana sokoni.'), 'listings', L('Review', 'Kagua')));
+    if (paused) items.push(attnItem('muted', 'box', L(paused + (paused === 1 ? ' listing is paused' : ' listings are paused'), 'Orodha ' + paused + ' zimesimamishwa'), L('Buyers cannot see paused listings.', 'Wanunuzi hawawezi kuona orodha zilizosimamishwa.'), 'listings', L('Review', 'Kagua')));
+    if (pend) items.push(attnItem('warn', 'chat', L(pend + (pend === 1 ? ' quote request is waiting' : ' quote requests are waiting'), 'Maombi ya bei ' + pend + ' yanasubiri'), L('Reply to win the delivery.', 'Jibu ili upate kazi ya usafirishaji.'), 'routes', L('Answer', 'Jibu')));
+    if (bs === 'expiring' || bs === 'expired') items.push(attnItem('warn', 'shield', bs === 'expired' ? L('Your blue badge has ended', 'Beji yako ya buluu imeisha') : L('Your blue badge ends soon', 'Beji yako ya buluu inaisha hivi karibuni'), L('Renew it to stay verified.', 'Ifanye upya ili uendelee kuthibitishwa.'), 'badge', L('Renew', 'Fanya upya')));
+    if (unread) items.push(attnItem('info', 'bell', L(unread + (unread === 1 ? ' unread notification' : ' unread notifications'), 'Arifa ' + unread + ' hazijasomwa'), L('Thumbs, followers, ratings and quote updates.', 'Vidole gumba, wafuasi, ukadiriaji na maombi ya bei.'), 'notifications', L('Open', 'Fungua')));
+    var h = '<div class="card-head"><h2>' + esc(L('Needs your attention', 'Inahitaji umakini wako')) + '</h2></div>';
+    if (items.length) h += '<ul class="attn-list">' + items.join('') + '</ul>';
+    else if (role === 'buyer') h += '<div class="attn-empty"><p>' + esc(L('Find fresh produce near you and ask sellers for a price.', 'Tafuta mazao mapya karibu nawe na uombe bei kwa wauzaji.')) + '</p><a class="btn primary" href="#/marketplace">' + esc(L('Browse marketplace', 'Tembelea sokoni')) + '</a></div>';
+    else if (!listings.length && isSeller() && S.listings) h += '<div class="attn-empty"><p>' + esc(L('You have no listings yet. Post your first one so buyers can find you.', 'Bado huna orodha. Weka ya kwanza ili wanunuzi wakupate.')) + '</p><a class="btn primary" href="#/seller-form">' + svg(IC.plus) + esc(L('Add listing', 'Ongeza tangazo')) + '</a></div>';
+    else if (!(S.routes || []).length && isTransporter() && !isSeller() && S.routes) h += '<div class="attn-empty"><p>' + esc(L('Add your first route so sellers can request quotes.', 'Ongeza njia yako ya kwanza ili wauzaji waombe bei.')) + '</p><a class="btn primary" href="#/transporter-form">' + svg(IC.plus) + esc(L('Add route', 'Ongeza njia')) + '</a></div>';
+    else h += '<p class="attn-clear">' + svg(IC.check) + esc(L('You are all caught up. Nothing needs your attention right now.', 'Umemaliza yote. Hakuna kinachohitaji umakini sasa.')) + '</p>';
+    el.innerHTML = h;
   }
 
   function renderAll() {

@@ -41,6 +41,8 @@ if (IS_PROD) app.set('trust proxy', 1);
 
 // ---- Security headers ----
 app.use(helmet({
+  // OpenStreetMap's tile servers refuse requests without a Referer (helmet's default is "no-referrer").
+  referrerPolicy: { policy: 'strict-origin-when-cross-origin' },
   contentSecurityPolicy: {
     directives: {
       defaultSrc: ["'self'"],
@@ -244,7 +246,7 @@ app.use('/api', (req, res, next) => {
 const jsonLimitMessage = { error: 'Too many requests. Please wait a few minutes and try again.' };
 const authLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: Number(process.env.AUTH_RATE_LIMIT || 20), standardHeaders: 'draft-7', legacyHeaders: false, message: jsonLimitMessage });
 const aiLimiter = rateLimit({ windowMs: 60 * 60 * 1000, limit: Number(process.env.AI_RATE_LIMIT_PER_HOUR || 20), standardHeaders: 'draft-7', legacyHeaders: false, message: jsonLimitMessage });
-const publicLimiter = rateLimit({ windowMs: 60 * 1000, limit: 120, standardHeaders: 'draft-7', legacyHeaders: false, message: jsonLimitMessage });
+const publicLimiter = rateLimit({ windowMs: 60 * 1000, limit: Number(process.env.PUBLIC_RATE_LIMIT || 120), standardHeaders: 'draft-7', legacyHeaders: false, message: jsonLimitMessage });
 
 // Start a fresh session id on login (prevents session fixation).
 function regenerateSession(req) {

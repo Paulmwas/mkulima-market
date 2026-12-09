@@ -1,6 +1,6 @@
 // Ask Mkulima AI, Auto-write, the admin knowledge base, security and the installable PWA.
 const { test, expect } = require('@playwright/test');
-const { view, login, ADMIN, unique } = require('./helpers');
+const { view, login, openMobileMenu, ADMIN, unique } = require('./helpers');
 
 test('Ask Mkulima AI shows the answer, sources and listing cards (mocked AI)', async ({ page }) => {
   // The browser call to /api/ai is mocked so the test is fast, free and repeatable.
@@ -83,7 +83,7 @@ test('private files are never served and assets are cached', async ({ request })
 
 test('Download app control is visible and gives install guidance on desktop and mobile', async ({ page, isMobile }) => {
   await page.goto('/#/home');
-  if (isMobile) await page.locator('#hb').click();
+  if (isMobile) await openMobileMenu(page);
 
   const download = page.locator('#inst');
   await expect(download).toBeVisible();

@@ -1,6 +1,6 @@
 // Every page loads without errors, shows its main heading, and fits a phone screen.
 const { test, expect } = require('@playwright/test');
-const { view, login, watchErrors } = require('./helpers');
+const { view, login, openMobileMenu, watchErrors } = require('./helpers');
 
 const PAGES = [
   { hash: '#/home', view: 'home', heading: /Sell your harvest/i },
@@ -44,7 +44,7 @@ test('dashboard shows the signed-in seller and their demo listings', async ({ pa
 test('mobile menu opens and navigates', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'mobile only');
   await page.goto('/#/home');
-  await page.getByRole('button', { name: 'Menu' }).click();
+  await openMobileMenu(page);
   await page.locator('#sl').getByRole('link', { name: 'Ask Mkulima' }).click();
   await expect(page).toHaveURL(/#\/ai/);
   await expect(view(page, 'ai')).toBeVisible();

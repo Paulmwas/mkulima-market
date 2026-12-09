@@ -1,46 +1,46 @@
 <section class="dash" id="top">
   <aside class="dash-sidebar" id="sideNav" aria-label="Dashboard navigation">
-    <a class="dash-brand" href="#/dashboard">Mkulima Market</a>
+    <a class="dash-brand" href="#/dashboard"><span class="brand-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19c0-8 5-13 14-14 0 9-5 14-13 14M5 19c2-5 5-8 9-10"/></svg></span><span>Mkulima Market</span></a>
     <nav class="dash-nav">
       <div class="nav-group">
-        <h2 class="nav-group-label">Main</h2>
-        <button class="nav-link nav-active" type="button" data-dashboard-page-link="overview" aria-current="page">Dashboard</button>
-        <button class="nav-link" type="button" data-dashboard-page-link="listings">My listings</button>
-        <a class="nav-link" href="#/seller-form">Add listing</a>
+        <h2 class="nav-group-label" data-t="gWork">Your work</h2>
+        <button class="nav-link" type="button" data-dashboard-page-link="overview"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span data-t="nOverview">Overview</span></button>
+        <button class="nav-link" type="button" data-dashboard-page-link="listings" data-for="seller" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8l-9-5-9 5v8l9 5 9-5zM3.3 7 12 12l8.7-5M12 22V12"/></svg><span data-t="nListings">My listings</span></button>
+        <button class="nav-link" type="button" data-dashboard-page-link="routes" data-for="transporter" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h11v10H3zM14 9h4l3 3v4h-7"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg><span data-t="nRoutes">Transport routes</span></button>
+        <button class="nav-link" type="button" data-dashboard-page-link="notifications"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10.3 20a1.9 1.9 0 0 0 3.4 0"/></svg><span data-t="nNotifs">Notifications</span><span class="nav-count" id="navUnread" hidden></span></button>
       </div>
       <div class="nav-group">
-        <h2 class="nav-group-label">Market &amp; Reach</h2>
-        <a class="nav-link" href="#/ai">Market insights</a>
-        <a class="nav-link" href="#/map">Map</a>
-        <button class="nav-link" type="button" data-dashboard-page-link="badge">Blue badge</button>
-        <button class="nav-link" type="button" data-dashboard-page-link="adverts">Adverts &amp; sponsors</button>
-        <button class="nav-link" type="button" data-dashboard-page-link="notifications">Notifications</button>
-        <button class="nav-link" type="button" data-dashboard-page-link="routes">Transport routes</button>
+        <h2 class="nav-group-label" id="gGrowLabel">Grow your reach</h2>
+        <a class="nav-link" href="#/ai" data-for="seller" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span data-t="nInsights">Market insights</span></a>
+        <a class="nav-link" href="#/map"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span data-t="nMap">Map</span></a>
+        <button class="nav-link" type="button" data-dashboard-page-link="badge" data-for="verifiable" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4.5 6v6c0 4.5 3.2 7.8 7.5 9 4.3-1.2 7.5-4.5 7.5-9V6z"/><path d="m9 12 2.2 2.2L15 10"/></svg><span data-t="nBadge">Blue badge</span></button>
+        <button class="nav-link" type="button" data-dashboard-page-link="adverts" data-for="seller" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11v2a1 1 0 0 0 1 1h2l8 4V6L6 10H4a1 1 0 0 0-1 1zM18 8.5a4.5 4.5 0 0 1 0 7"/></svg><span data-t="nAdverts">Adverts and sponsors</span></button>
+        <button class="nav-link" type="button" data-dashboard-page-link="plan" data-for="notbuyer" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19"/></svg><span data-t="nPlan">Plan and pricing</span></button>
       </div>
       <div class="nav-group">
-        <h2 class="nav-group-label">Account</h2>
-        <a class="nav-link" href="#/profile">My profile</a>
-        <button class="nav-link" type="button" data-dashboard-page-link="plan">Plan &amp; pricing</button>
-        <button class="nav-link" type="button" data-dashboard-page-link="location">Set my location</button>
+        <h2 class="nav-group-label" data-t="gAccount">Account</h2>
+        <a class="nav-link" href="#/profile"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span data-t="nProfile">My profile</span></a>
+        <button class="nav-link" type="button" data-dashboard-page-link="location"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg><span data-t="nLocation">Set my location</span></button>
       </div>
     </nav>
+    <div class="side-foot">
+      <div class="me-chip"><span class="avatar" id="sideAvatar" aria-hidden="true"></span><div class="me-text"><span class="me-name" id="sideName"></span><span class="me-role" id="sideRole"></span></div></div>
+      <button class="nav-link logout" id="logoutBtn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4M16 8l4 4-4 4M20 12H9"/></svg><span data-t="logout">Log out</span></button>
+    </div>
   </aside>
+
   <button class="sidebar-backdrop" id="sidebarBackdrop" type="button" aria-label="Close navigation" hidden></button>
 
   <main class="dash-main">
   <div class="col">
     <header class="head">
-      <button class="sidebar-toggle" id="sidebarToggle" type="button" aria-label="Toggle dashboard navigation" aria-controls="sideNav" aria-expanded="true">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
-      </button>
+      <button class="sidebar-toggle" id="sidebarToggle" type="button" aria-label="Toggle dashboard navigation" aria-controls="sideNav" aria-expanded="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
       <div class="head-main">
         <h1 id="dashGreeting">Hello</h1>
         <div class="pills" id="headPills"></div>
       </div>
       <div class="head-actions">
-        <a class="btn primary" id="primaryAction" href="#/seller-form" hidden><span id="primaryLabel">Add listing</span></a>
-        <a class="btn outline" href="#/profile" data-t="myProfile">My profile</a>
-        <button class="btn outline" id="logoutBtn" type="button" data-t="logout">Log out</button>
+        <a class="btn primary" id="primaryAction" href="#/seller-form" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span id="primaryLabel">Add listing</span></a>
       </div>
     </header>
 
@@ -50,7 +50,7 @@
     <section class="dash-page is-active" data-dashboard-page="overview" aria-label="Dashboard overview">
     <section class="stats" id="stats" aria-label="Overview" data-a="overview"><div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div></section>
 
-    <section class="card role-actions" id="roleActions"></section>
+    <section class="card attn" id="roleActions" aria-label="Needs your attention"></section>
 
     <section class="card" id="chartCard">
       <div class="skel tall"></div>
@@ -113,7 +113,6 @@
     <section class="card" id="listingsCard">
       <div class="card-head">
         <h2 data-t="myListings">My listings</h2>
-        <a class="btn small outline" href="#/seller-form" data-t="addListing">Add listing</a>
       </div>
       <div id="listingGrid" class="stack"><div class="skel"></div></div>
     </section>
@@ -123,7 +122,6 @@
     <section class="card" id="routesCard">
       <div class="card-head" id="routesHead">
         <h2 data-t="myRoutes">My transport routes</h2>
-        <a class="btn small outline" href="#/transporter-form" data-t="addRoute">Add route</a>
       </div>
       <div id="routeGrid" class="stack"><div class="skel"></div></div>
       <div id="quotes"></div>

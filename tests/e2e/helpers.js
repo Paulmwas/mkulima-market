@@ -18,10 +18,24 @@ function view(page, name) {
 // Open one (expanding the sidebar first on small screens) and wait for it to show.
 async function openDashboardPage(page, name) {
   const d = view(page, 'dashboard');
-  const link = d.locator('[data-dashboard-page-link="' + name + '"]');
-  if (!(await link.isVisible())) await d.locator('#sidebarToggle').click();
-  await link.click();
+  const link = d.locator('.nav-link[data-dashboard-page-link="' + name + '"]');
+  const toggle = d.locator('#sidebarToggle');
+  // On phones the sidebar is an off-canvas drawer; it must be opened before its links can be tapped.
+  await expect(toggle).toBeVisible();
+  await expect(async () => {
+    if ((await toggle.isVisible()) && (await toggle.getAttribute('aria-expanded')) === 'false') await toggle.click();
+    await link.click({ timeout: 2000 });
+  }).toPass({ timeout: 15000 });
   await expect(d.locator('[data-dashboard-page="' + name + '"]')).toBeVisible();
+}
+
+// Open the phone menu. The page scripts attach the button's handler a moment after load, so retry until it opens.
+async function openMobileMenu(page) {
+  const btn = page.locator('#hb');
+  await expect(async () => {
+    if ((await btn.getAttribute('aria-expanded')) !== 'true') await btn.click();
+    await expect(btn).toHaveAttribute('aria-expanded', 'true', { timeout: 1000 });
+  }).toPass({ timeout: 15000 });
 }
 
 // Log in through the API; the session cookie is shared with the page.
@@ -48,4 +62,4 @@ function unique(prefix) {
   return prefix + '-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 }
 
-module.exports = { DEMO_PASSWORD, USERS, ADMIN, view, login, openDashboardPage, watchErrors, unique };
+module.exports = { DEMO_PASSWORD, USERS, ADMIN, view, login, openDashboardPage, openMobileMenu, watchErrors, unique };

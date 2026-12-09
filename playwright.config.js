@@ -35,6 +35,7 @@ module.exports = defineConfig({
       ADMIN_EMAIL: 'admin@test.local',
       ADMIN_PASSWORD: 'TestAdmin-Password-1',
       AUTH_RATE_LIMIT: '10000',
+      PUBLIC_RATE_LIMIT: '10000',
       AI_RATE_LIMIT_PER_HOUR: '1000'
     }
   }

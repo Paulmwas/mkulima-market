@@ -123,9 +123,10 @@
     /* ---------- overview ---------- */
     .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; margin-bottom: 20px; }
     .stat { position: relative; padding: 16px 18px; border-radius: var(--r); border: 1px solid var(--line); background: linear-gradient(160deg, var(--card), var(--panel)); overflow: hidden; }
-    .stat::before { content: ''; position: absolute; inset: 0 auto 0 0; width: 4px; background: var(--c, var(--emerald)); }
-    .stat .k { font-size: 11.5px; font-weight: 800; letter-spacing: 0.07em; text-transform: uppercase; color: var(--muted); }
-    .stat .v { font-size: 2rem; font-weight: 900; letter-spacing: -0.04em; line-height: 1.15; margin-top: 4px; color: var(--c, var(--mint)); }
+    /* One accent for every KPI; colour is kept for things that need action, not for decoration. */
+    .stat::before { content: ''; position: absolute; inset: 0 auto 0 0; width: 3px; background: var(--emerald); opacity: .7; }
+    .stat .k { font-size: 13px; font-weight: 700; color: var(--muted); }
+    .stat .v { font-size: 2rem; font-weight: 800; letter-spacing: -0.03em; line-height: 1.15; margin-top: 4px; color: var(--mint); }
     .stat .v small { font-size: 1rem; color: var(--muted); font-weight: 700; }
     .stat .s { margin-top: 2px; font-size: 12.5px; color: var(--muted); }
     .grid2 { align-items: start; display: grid; grid-template-columns: 1.6fr 1fr; gap: 20px; }
@@ -176,8 +177,8 @@
     @media (max-width: 1100px) { .grid2, .kb-grid { grid-template-columns: 1fr; } }
     @media (max-width: 860px) {
       .app { grid-template-columns: 1fr; }
-      .side { position: fixed; z-index: 40; inset: 0 auto 0 0; width: 270px; max-width: 86vw; transform: translateX(-102%); transition: transform 200ms; box-shadow: 10px 0 40px var(--shadow); }
-      .side.open { transform: none; }
+      .side { position: fixed; z-index: 40; inset: 0 auto 0 0; width: 270px; max-width: 86vw; transform: translateX(-102%); visibility: hidden; transition: transform 200ms, visibility 0s linear 200ms; box-shadow: 10px 0 40px var(--shadow); }
+      .side.open { transform: none; visibility: visible; transition: transform 200ms, visibility 0s; }
       .menu-btn { display: inline-flex; }
       .main { padding: 16px 16px 70px; }
       .scrim { position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 35; }
@@ -255,7 +256,7 @@
         <div class="panel">
           <div class="toolbar">
             <div class="field"><label for="roleFilter">Role</label>
-              <select id="roleFilter"><option value="">All roles</option><option value="buyer">Buyer</option><option value="seller">Seller</option><option value="transporter">Transporter</option></select></div>
+              <select id="roleFilter"><option value="">All roles</option><option value="mkulima">Mkulima</option><option value="seller">Seller</option><option value="buyer">Buyer</option><option value="transporter">Transporter</option><option value="agribusiness">Agribusiness</option></select></div>
             <span class="small muted" id="userCount" aria-live="polite"></span>
           </div>
           <div id="usersBox"></div>
@@ -595,7 +596,7 @@
       const b = badgeInfo(u.badge_until), id = Number(u.id);
       return '<tr>' +
         cell('User', '<strong class="wrap-text">' + esc(u.full_name || 'Unknown') + '</strong><span class="sub">' + esc(u.email) + '</span><span class="sub">' + esc(u.phone || 'no phone') + (u.location ? ' / ' + esc(u.location) : '') + '</span>') +
-        cell('Role', '<select class="inline-sel" data-change="role" data-id="' + id + '" aria-label="Role for ' + esc(u.full_name) + '">' + ['buyer', 'seller', 'transporter'].map((r) => '<option value="' + r + '"' + (r === u.role ? ' selected' : '') + '>' + r + '</option>').join('') + '</select>') +
+        cell('Role', '<select class="inline-sel" data-change="role" data-id="' + id + '" aria-label="Role for ' + esc(u.full_name) + '">' + ['mkulima', 'seller', 'buyer', 'transporter', 'agribusiness'].map((r) => '<option value="' + r + '"' + (r === u.role ? ' selected' : '') + '>' + r + '</option>').join('') + '</select>') +
         cell('Plan', '<select class="inline-sel" data-change="plan" data-id="' + id + '" aria-label="Plan for ' + esc(u.full_name) + '">' + ['free', 'biashara', 'agribusiness'].map((p) => '<option value="' + p + '"' + (p === u.plan ? ' selected' : '') + '>' + p + '</option>').join('') + '</select>') +
         cell('Blue badge', chip(b.text, b.on ? 'good' : (u.badge_until ? 'bad' : 'info'))) +
         cell('Member since', esc(fmtDate(u.created_at))) +

@@ -1,6 +1,6 @@
 // UI checks for the newer features: nav, bilingual pages, listing detail, status colours, dashboard, badge, notifications.
 const { test, expect } = require('@playwright/test');
-const { view, login, openDashboardPage, watchErrors } = require('./helpers');
+const { view, login, openDashboardPage, openMobileMenu, watchErrors } = require('./helpers');
 
 async function firstListingId(page) {
   const rows = await (await page.request.get('/api/marketplace/listings')).json();
@@ -10,7 +10,7 @@ async function firstListingId(page) {
 
 test('navigation has Home and Map (not Transport)', async ({ page, isMobile }) => {
   await page.goto('/#/ai');
-  if (isMobile) await page.getByRole('button', { name: 'Menu' }).click();
+  if (isMobile) await openMobileMenu(page);
   await expect(page.locator('#sl a[data-k="home"]')).toBeVisible();
   await expect(page.locator('#sl a[data-k="map"]')).toHaveText('Map');
   await expect(page.locator('#sl')).not.toContainText('Transport');
@@ -28,7 +28,7 @@ test('map page loads Leaflet with OpenStreetMap attribution', async ({ page }) =
 
 test('language switch translates the map and listing pages', async ({ page, isMobile }) => {
   await page.goto('/#/map');
-  if (isMobile) await page.getByRole('button', { name: 'Menu' }).click();
+  if (isMobile) await openMobileMenu(page);
   await page.locator('#sl2').click();
   await expect(view(page, 'map').locator('h1:visible').first()).toHaveText('Ramani');
   const id = await firstListingId(page);
