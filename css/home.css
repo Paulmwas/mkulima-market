@@ -421,3 +421,9 @@ h3{font-size:21px;font-weight:700}
 .card .view-listing:hover{background:var(--g100)}
 .card .view-listing .ic{width:18px;height:18px}
 :host([data-theme="dark"]) .card .view-listing{background:var(--g900);color:var(--g300)}
+
+/* Phones: the heading takes the full width and its button sits underneath, instead of squeezing it. */
+@media (max-width:640px){
+  .sec-head:not(.center){flex-direction:column;align-items:stretch;gap:16px;margin-bottom:24px}
+  .sec-head:not(.center)>.btn{justify-content:center}
+}
