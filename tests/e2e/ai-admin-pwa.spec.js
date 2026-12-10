@@ -27,6 +27,19 @@ test('Ask Mkulima AI shows the answer, sources and listing cards (mocked AI)', a
   await expect(page).toHaveURL(/#\/listing\/1$/);
 });
 
+test('Claude can be picked as the AI model when the server offers it (mocked AI)', async ({ page }) => {
+  let sent;
+  await page.route('**/api/ai/models', (r) => r.fulfill({ json: [{ id: 'gemini', label: 'Gemini' }, { id: 'claude', label: 'Claude' }] }));
+  await page.route('**/api/ai', (r) => { sent = r.request().postDataJSON(); return r.fulfill({ json: { text: 'Hello from the model.' } }); });
+  await page.goto('/#/ai');
+  const ai = view(page, 'ai');
+  await ai.locator('#aiModel').selectOption('claude');
+  await ai.locator('#q').fill('Hello');
+  await ai.locator('#send').click();
+  await expect(ai.locator('.b.a').last()).toContainText('Hello from the model');
+  expect(sent.provider).toBe('claude');
+});
+
 test('AI endpoint validates input (real server)', async ({ request }) => {
   const res = await request.post('/api/ai', { data: { messages: [] } });
   expect(res.status()).toBe(400);

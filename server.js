@@ -36,6 +36,8 @@ if (!ADMIN_ENABLED) console.warn('Admin login disabled: set ADMIN_EMAIL and ADMI
 
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY || '';
 const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
+const ANTHROPIC_API_KEY = process.env.ANTHROPIC_API_KEY || '';
+const ANTHROPIC_MODEL = process.env.ANTHROPIC_MODEL || 'claude-opus-5-5';
 
 if (IS_PROD) app.set('trust proxy', 1);
 
@@ -1156,7 +1158,7 @@ app.post('/api/admin/login', authLimiter, async (req, res) => {
 });
 
 // ---- Ask Mkulima AI (Gemini, server side; the key never reaches the browser) ----
-require('./lib/ai')(app, { aiLimiter, cached, searchListings, findNearbySellers, validLatLng, roundCoord, requireAuth, kb, GEMINI_API_KEY, GEMINI_MODEL });
+require('./lib/ai')(app, { aiLimiter, cached, searchListings, findNearbySellers, validLatLng, roundCoord, requireAuth, kb, GEMINI_API_KEY, GEMINI_MODEL, ANTHROPIC_API_KEY, ANTHROPIC_MODEL });
 
 // ---- Full CRUD for listings, routes, profile/account, admin users; knowledge base CRUD ----
 require('./lib/crud')(app, { run, get, all, bcrypt, requireAuth, requireAdmin, publicLimiter, authLimiter, clearPublicCache, validLatLng, roundCoord, features });

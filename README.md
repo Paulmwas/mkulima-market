@@ -31,6 +31,8 @@ cp .env.example .env          # Windows PowerShell: Copy-Item .env.example .env
 |---|---|---|
 | `GEMINI_API_KEY` | Your Gemini key | For Ask Mkulima AI and Auto-write |
 | `GEMINI_MODEL` | `gemini-3.5-flash` (fast; tested) | Optional |
+| `ANTHROPIC_API_KEY` | Your Anthropic key | Optional: adds Claude as a second chat model |
+| `ANTHROPIC_MODEL` | `claude-opus-5-5` (default); `claude-haiku-5-5` is much cheaper | Optional |
 | `SESSION_SECRET` | A long random string. Generate one: `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"` | Yes in production |
 | `ADMIN_EMAIL` / `ADMIN_PASSWORD` | Your admin login. Password must be **12+ characters** and **must not contain `#`** (it starts a comment in `.env`) | To use `/admin` |
 | `PORT` | Default `3000` | Optional |

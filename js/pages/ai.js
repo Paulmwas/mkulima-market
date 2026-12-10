@@ -13,7 +13,7 @@ en: {
   sug: [["search", "Find potatoes near me"], ["chart", "How are tomato prices trending?"], ["truck", "I have a lorry from Nakuru to Nairobi. Who needs transport?"], ["sprout", "How can I find buyers for my tomatoes?"]],
   steps: { thinking: "Reading your question", search_listings: "Searching listings", search_knowledge: "Checking farming guides", nearby_sellers: "Finding nearby sellers", get_user_location: "Checking your location" },
   sources: "Sources", copy: "Copy", copied: "Copied", retry: "Try again", stopped: "Stopped. Ask again when you are ready.",
-  liH: "Listings found", details: "View details →", liP: "Listings the assistant mentions appear here.", noli: "Ask a question and matching listings will show here.",
+  liH: "Listings found", details: "View details →", model: "AI model", liP: "Listings the assistant mentions appear here.", noli: "Ask a question and matching listings will show here.",
   askp: "asking price", straight: "straight-line", qty: " kg available",
   offline: "You are offline. Connect to the internet to ask Mkulima AI.", fail: "The assistant could not answer. ", limit: "Too many questions in a short time. Wait a moment and try again.",
   attImg: "Attach image", attAud: "Audio: record or upload", audRec: "Record voice", audUp: "Upload audio file",
@@ -35,7 +35,7 @@ en: {
   emH: "No live listings yet", emP: "Insights appear as soon as sellers post listings. Nothing is estimated or made up. Be the first to add one.", emB: "Post a listing",
   rep: "Reported market price", ask2: "Asking price", conf: "Confirmed transaction", trend: "Change over the period", dt: "Date", ty: "Type", pc: "Price (KSh)", src: "Source",
   few: "Not enough reliable data for a trend. At least 5 reported prices are needed; this series has ", chg: "Reported price moved from KSh ", to: " to KSh ", over: " over ", wk: " weeks. This describes past reports only and is not a forecast.",
-  foot: "Ask Mkulima AI is powered by Google Gemini through our server. It only uses Mkulima Market data and says when information is missing. Limit: 20 questions per hour."
+  foot: "Ask Mkulima AI is powered by Google Gemini or, if you choose it, Anthropic Claude, through our server. It only uses Mkulima Market data and says when information is missing. Limit: 20 questions per hour."
 },
 sw: {
   h1: "Uliza Mkulima AI", lead: "Majibu kutoka kwa matangazo halisi, kwa Kiingereza au Kiswahili.", newc: "Mazungumzo mapya",
@@ -45,7 +45,7 @@ sw: {
   sug: [["search", "Tafuta viazi karibu nami"], ["chart", "Bei za nyanya zinaendeleaje?"], ["truck", "Nina lori kutoka Nakuru hadi Nairobi. Nani anahitaji usafiri?"], ["sprout", "Ninawezaje kupata wanunuzi wa nyanya zangu?"]],
   steps: { thinking: "Nasoma swali lako", search_listings: "Natafuta matangazo", search_knowledge: "Naangalia miongozo ya kilimo", nearby_sellers: "Natafuta wauzaji wa karibu", get_user_location: "Naangalia eneo lako" },
   sources: "Vyanzo", copy: "Nakili", copied: "Imenakiliwa", retry: "Jaribu tena", stopped: "Imesimamishwa. Uliza tena ukiwa tayari.",
-  details: "Tazama maelezo →", liH: "Matangazo yaliyopatikana", liP: "Matangazo anayotaja msaidizi yanaonekana hapa.", noli: "Uliza swali na matangazo yanayolingana yataonekana hapa.",
+  model: "Modeli ya AI", details: "Tazama maelezo →", liH: "Matangazo yaliyopatikana", liP: "Matangazo anayotaja msaidizi yanaonekana hapa.", noli: "Uliza swali na matangazo yanayolingana yataonekana hapa.",
   askp: "bei ya kuuliza", straight: "mstari ulionyooka", qty: " kg zinapatikana",
   offline: "Uko nje ya mtandao. Unganisha intaneti ili kuuliza Mkulima AI.", fail: "Msaidizi hakuweza kujibu. ", limit: "Maswali mengi mno kwa muda mfupi. Subiri kidogo kisha ujaribu tena.",
   attImg: "Ambatisha picha", attAud: "Sauti: rekodi au pakia", audRec: "Rekodi sauti", audUp: "Pakia faili ya sauti",
@@ -67,7 +67,7 @@ sw: {
   emH: "Hakuna matangazo hai bado", emP: "Taarifa zitaonekana wauzaji wakichapisha matangazo. Hakuna kinachokadiriwa wala kubuniwa. Kuwa wa kwanza kuongeza.", emB: "Chapisha tangazo",
   rep: "Bei ya soko iliyoripotiwa", ask2: "Bei ya kuuliza", conf: "Muamala uliothibitishwa", trend: "Mabadiliko katika kipindi", dt: "Tarehe", ty: "Aina", pc: "Bei (KSh)", src: "Chanzo",
   few: "Data ya kuaminika haitoshi kwa mwelekeo. Ripoti angalau 5 za bei zinahitajika; mfululizo huu una ", chg: "Bei iliyoripotiwa ilihama kutoka KSh ", to: " hadi KSh ", over: " katika wiki ", wk: ". Hii inaelezea ripoti zilizopita pekee, si utabiri.",
-  foot: "Uliza Mkulima AI inaendeshwa na Google Gemini kupitia seva yetu. Inatumia data ya Mkulima Market pekee na husema taarifa ikikosekana. Kikomo: maswali 20 kwa saa."
+  foot: "Uliza Mkulima AI inaendeshwa na Google Gemini au, ukiichagua, Anthropic Claude, kupitia seva yetu. Inatumia data ya Mkulima Market pekee na husema taarifa ikikosekana. Kikomo: maswali 20 kwa saa."
 }};
 var ICON = {
   search: '<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>',
@@ -327,7 +327,7 @@ async function ask(text, atts) {
     var res = await fetch("/api/ai", {
       method: "POST", signal: ctl.signal, credentials: "same-origin",
       headers: { "Content-Type": "application/json", "Accept": "text/event-stream, application/json" },
-      body: JSON.stringify({ messages: payload(atts), lang: lang, location: loc ? { name: loc.name, lat: loc.lat, lng: loc.lon } : null })
+      body: JSON.stringify({ messages: payload(atts), lang: lang, location: loc ? { name: loc.name, lat: loc.lat, lng: loc.lon } : null, provider: $("aiModel").value })
     });
     if (/event-stream/.test(res.headers.get("content-type") || "")) {
       await readSSE(res, function (ev, d) {
@@ -573,5 +573,13 @@ document.addEventListener("mk:frame", function (e) {
   root.host.classList.toggle("only-chat", !!mine && d.key !== "market");
   root.host.classList.toggle("only-insights", !!mine && d.key === "market");
 });
+// The model picker appears only when the server offers more than one.
+$("aiModel").onchange = function () { localStorage.setItem("mk_ai_model", this.value); };
+fetch("/api/ai/models").then(function (r) { return r.json(); }).then(function (list) {
+  var s = $("aiModel"), saved = localStorage.getItem("mk_ai_model");
+  s.innerHTML = list.map(function (m) { return '<option value="' + esc(m.id) + '">' + esc(m.label) + "</option>"; }).join("");
+  if (list.some(function (m) { return m.id === saved; })) s.value = saved;
+  s.hidden = list.length < 2;
+}).catch(function () {});
 text(); grow(); loadMI();
 })(window.__r.ai);
