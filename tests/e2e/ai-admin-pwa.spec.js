@@ -19,6 +19,12 @@ test('Ask Mkulima AI shows the answer, sources and listing cards (mocked AI)', a
   await expect(ai.locator('.b.a').last()).toContainText('1 listing');
   await expect(ai.locator('.src')).toContainText('Trading safely');
   await expect(ai.locator('#l-1')).toContainText('KSh 38');
+  // Both the card and the link in the reply open the listing's details.
+  await ai.locator('a.li#l-1').click();
+  await expect(page).toHaveURL(/#\/listing\/1$/);
+  await page.goBack();
+  await ai.getByRole('link', { name: 'Shangi potatoes, Grade A', exact: true }).click();
+  await expect(page).toHaveURL(/#\/listing\/1$/);
 });
 
 test('AI endpoint validates input (real server)', async ({ request }) => {

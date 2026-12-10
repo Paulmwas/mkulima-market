@@ -13,7 +13,7 @@ en: {
   sug: [["search", "Find potatoes near me"], ["chart", "How are tomato prices trending?"], ["truck", "I have a lorry from Nakuru to Nairobi. Who needs transport?"], ["sprout", "How can I find buyers for my tomatoes?"]],
   steps: { thinking: "Reading your question", search_listings: "Searching listings", search_knowledge: "Checking farming guides", nearby_sellers: "Finding nearby sellers", get_user_location: "Checking your location" },
   sources: "Sources", copy: "Copy", copied: "Copied", retry: "Try again", stopped: "Stopped. Ask again when you are ready.",
-  liH: "Listings found", liP: "Listings the assistant mentions appear here.", noli: "Ask a question and matching listings will show here.",
+  liH: "Listings found", details: "View details →", liP: "Listings the assistant mentions appear here.", noli: "Ask a question and matching listings will show here.",
   askp: "asking price", straight: "straight-line", qty: " kg available",
   offline: "You are offline. Connect to the internet to ask Mkulima AI.", fail: "The assistant could not answer. ", limit: "Too many questions in a short time. Wait a moment and try again.",
   attImg: "Attach image", attAud: "Audio: record or upload", audRec: "Record voice", audUp: "Upload audio file",
@@ -45,7 +45,7 @@ sw: {
   sug: [["search", "Tafuta viazi karibu nami"], ["chart", "Bei za nyanya zinaendeleaje?"], ["truck", "Nina lori kutoka Nakuru hadi Nairobi. Nani anahitaji usafiri?"], ["sprout", "Ninawezaje kupata wanunuzi wa nyanya zangu?"]],
   steps: { thinking: "Nasoma swali lako", search_listings: "Natafuta matangazo", search_knowledge: "Naangalia miongozo ya kilimo", nearby_sellers: "Natafuta wauzaji wa karibu", get_user_location: "Naangalia eneo lako" },
   sources: "Vyanzo", copy: "Nakili", copied: "Imenakiliwa", retry: "Jaribu tena", stopped: "Imesimamishwa. Uliza tena ukiwa tayari.",
-  liH: "Matangazo yaliyopatikana", liP: "Matangazo anayotaja msaidizi yanaonekana hapa.", noli: "Uliza swali na matangazo yanayolingana yataonekana hapa.",
+  details: "Tazama maelezo →", liH: "Matangazo yaliyopatikana", liP: "Matangazo anayotaja msaidizi yanaonekana hapa.", noli: "Uliza swali na matangazo yanayolingana yataonekana hapa.",
   askp: "bei ya kuuliza", straight: "mstari ulionyooka", qty: " kg zinapatikana",
   offline: "Uko nje ya mtandao. Unganisha intaneti ili kuuliza Mkulima AI.", fail: "Msaidizi hakuweza kujibu. ", limit: "Maswali mengi mno kwa muda mfupi. Subiri kidogo kisha ujaribu tena.",
   attImg: "Ambatisha picha", attAud: "Sauti: rekodi au pakia", audRec: "Rekodi sauti", audUp: "Pakia faili ya sauti",
@@ -95,7 +95,7 @@ function NL() { return lang === "sw" ? "sw-KE" : "en-KE"; }
 function fmt(n, d) { return Number(n || 0).toLocaleString(NL(), { maximumFractionDigits: d == null ? 1 : d }); }
 function md(s) {
   s = esc(s).replace(/^#{1,4}\s+(.+)$/gm, "**$1**").replace(/^\s*-{3,}\s*$/gm, "").replace(/^(\s*)[*-]\s+/gm, "$1• ").replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/\n{3,}/g, "\n\n");
-  s = s.replace(/\[([^\]]+)\]\(#l-(\d+)\)/g, '<a href="#l-$2" data-l="$2">$1</a>');
+  s = s.replace(/\[([^\]]+)\]\(#l-(\d+)\)/g, '<a href="#/listing/$2">$1</a>');
   return s.replace(/\[([^\]]+)\]\((https:\/\/www\.openstreetmap\.org\/directions[^)\s]+)\)/g, '<a target="_blank" rel="noopener" href="$2">$1</a>');
 }
 
@@ -384,12 +384,6 @@ $("sug").onclick = function (e) { var b = e.target.closest("button"); if (b) ask
 $("newChat").onclick = function () {
   hist = []; LI = []; $("msgs").innerHTML = ""; $("empty").hidden = false; listings(); setBusy(false); $("q").focus();
 };
-$("msgs").onclick = function (e) {
-  var a = e.target.closest("[data-l]"); if (!a) return;
-  e.preventDefault();
-  var el = $("l-" + a.dataset.l);
-  if (el) { root.querySelectorAll(".li.hl").forEach(function (x) { x.classList.remove("hl"); }); el.classList.add("hl"); el.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "center" }); }
-};
 
 /* ---------- location ---------- */
 function setLoc(n, a, o) { loc = { name: n, lat: a, lon: o }; $("locs").textContent = T("loc1") + n; }
@@ -402,9 +396,9 @@ $("gps").onclick = function () {
 /* ---------- listings panel ---------- */
 function listings() {
   $("ls").innerHTML = LI.length ? LI.map(function (l) {
-    return '<div class="li" id="l-' + Number(l.id) + '"><h3>' + esc(l.title || l.commodity) + '</h3><div class="pr">KSh ' + Number(l.price_per_kg).toLocaleString() + ' <span class="m">/ kg, ' + T("askp") + '</span></div>' +
+    return '<a class="li" id="l-' + Number(l.id) + '" href="#/listing/' + Number(l.id) + '"><h3>' + esc(l.title || l.commodity) + '</h3><div class="pr">KSh ' + Number(l.price_per_kg).toLocaleString() + ' <span class="m">/ kg, ' + T("askp") + '</span></div>' +
       '<p class="m">' + esc(l.seller_name || "") + (l.area ? ", " + esc(l.area) : "") + '</p><p class="m">' + Number(l.quantity_kg).toLocaleString() + T("qty") + "</p>" +
-      (l.distance_km != null ? '<p class="m">' + Number(l.distance_km) + " km " + T("straight") + "</p>" : "") + (l.is_demo ? '<p class="m"><b>Demo</b></p>' : "") + "</div>";
+      (l.distance_km != null ? '<p class="m">' + Number(l.distance_km) + " km " + T("straight") + "</p>" : "") + (l.is_demo ? '<p class="m"><b>Demo</b></p>' : "") + '<span class="li-more">' + esc(T("details")) + "</span></a>";
   }).join("") : '<div class="none">' + ICON.box + '<p class="m">' + esc(T("noli")) + "</p></div>";
 }
 
