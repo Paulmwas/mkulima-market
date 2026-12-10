@@ -18,7 +18,7 @@
     locBtn: 'Tumia eneo langu la sasa', openMap: 'Fungua Ramani',
     gWork: 'Kazi yako', gGrow: 'Kuza biashara', gAccount: 'Akaunti',
     nOverview: 'Muhtasari', nListings: 'Orodha zangu', nRoutes: 'Njia za usafiri', nNotifs: 'Arifa',
-    nInsights: 'Taarifa za soko', nMap: 'Ramani', nBadge: 'Beji ya buluu', nAdverts: 'Matangazo na udhamini',
+    nInsights: 'Taarifa za soko', nAsk: 'Uliza Mkulima AI', home: 'Mwanzo', nMap: 'Ramani', nBadge: 'Beji ya buluu', nAdverts: 'Matangazo na udhamini',
     nMarket: 'Sokoni', nPlan: 'Mpango na bei', nProfile: 'Wasifu wangu', nLocation: 'Weka eneo langu',
     'a:overview': 'Muhtasari', 'p:linkPh': 'https://'
   };
@@ -627,7 +627,8 @@
     profile: { nav: 'profile', title: function (id) { return !id || (MK.me && String(MK.me.id) === String(id)) ? L('My profile', 'Wasifu wangu') : L('Profile', 'Wasifu'); } },
     listing: { section: 'listings', nav: 'listings', title: function () { return L('Listing', 'Tangazo'); } },
     map: { nav: 'map', title: function () { return L('Map', 'Ramani'); } },
-    ai: { nav: 'ai', title: function () { return L('Market insights', 'Taarifa za soko'); } },
+    ai: { nav: 'ai', title: function () { return L('Ask Mkulima AI', 'Uliza Mkulima AI'); } },
+    market: { nav: 'market', title: function () { return L('Market insights', 'Taarifa za soko'); } },
     marketplace: { nav: 'marketplace', title: function () { return L('Marketplace', 'Sokoni'); } }
   };
   var SECTION = { listings: ['My listings', 'Orodha zangu'], routes: ['Transport routes', 'Njia za usafiri'] };
@@ -635,7 +636,7 @@
     return '<li><a href="#/dashboard"' + (page ? ' data-crumb-page="' + page + '"' : '') + '>' + esc(label) + '</a></li>';
   }
   function onFrame(d) {
-    var framed = !!(d && d.framed), w = framed && WORK[d.view];
+    var framed = !!(d && d.framed), w = framed && WORK[d.key === 'market' ? 'market' : d.view];
     $('top').classList.toggle('work-mode', !!w);
     $('workArea').hidden = !w;
     if (!w) {

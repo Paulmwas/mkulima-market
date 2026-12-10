@@ -150,12 +150,31 @@ test('exactly one sidebar item is highlighted after moving between pages', async
   const d = view(page, 'dashboard');
   await expect(d.locator('#sideRole')).toHaveText('Seller');
   const active = d.locator('.nav-link.nav-active');
-  for (const target of ['[href="#/marketplace"]', '[data-dashboard-page-link="overview"]', '[href="#/ai"]', '[href="#/map"]',
+  for (const target of ['[href="#/marketplace"]', '[data-dashboard-page-link="overview"]', '[href="#/ai"]', '[href="#/market"]', '[href="#/map"]',
     '[data-dashboard-page-link="badge"]', '[href="#/profile"]', '[data-dashboard-page-link="listings"]']) {
     await d.locator('.nav-link' + target).click();
     await expect(active).toHaveCount(1);
     await expect(d.locator('.nav-link' + target)).toHaveClass(/nav-active/);
   }
+});
+
+test('dashboard: AI chat and market insights are separate pages, and Home leaves the dashboard', async ({ page }) => {
+  await login(page, 'seller');
+  await page.goto('/#/dashboard');
+  const d = view(page, 'dashboard');
+  await expect(d.locator('#sideRole')).toHaveText('Seller');
+  const ai = view(page, 'ai');
+  await page.evaluate(() => { location.hash = '#/ai'; });
+  await expect(ai.locator('#q')).toBeVisible();
+  await expect(ai.locator('#miT')).toBeHidden();
+  await expect(ai.locator('#miBody')).toBeHidden();
+  await page.evaluate(() => { location.hash = '#/market'; });
+  await expect(ai.locator('#miBody')).toBeVisible();
+  await expect(ai.locator('#q')).toBeHidden();
+  await expect(d.locator('#dashGreeting')).toHaveText('Market insights');
+  await d.locator('#homeBtn').click();
+  await expect(page).toHaveURL(/#\/home$/);
+  await expect(page.locator('#v-home')).toHaveClass(/on/);
 });
 
 test('follow and unfollow from a profile', async ({ page }) => {

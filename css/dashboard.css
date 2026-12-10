@@ -265,3 +265,10 @@ input:hover,select:hover,textarea:hover{border-color:var(--g400)}
 .plan-opt .btn{width:100%;justify-content:center}
 .plan-note{margin-top:14px;padding:14px;border:1px solid var(--line);border-radius:14px;display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between}
 .plan-note p{margin:0}
+
+/* Home is an icon on phones, so it does not push the page down. */
+@media (max-width:760px){
+  .head-actions #homeBtn{flex:0 0 auto;width:48px;padding:0}
+  #homeBtn span{display:none}
+  .dash.work-mode .head-actions{flex:0 0 auto;margin-left:auto}
+}

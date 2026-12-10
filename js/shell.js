@@ -90,7 +90,7 @@
     $("hb").setAttribute("aria-expanded", "false");
     closeBell();
     scrollTo(0, 0);
-    var el = s != "top" && window.__r[view] && window.__r[view].getElementById(s);
+    var el = s != "top" && !document.body.classList.contains("dashboard-active") && window.__r[view] && window.__r[view].getElementById(s);
     if (el) setTimeout(function () { el.scrollIntoView(); }, 30);
     document.dispatchEvent(new CustomEvent("mk:route", { detail: { key: k, view: view } }));
   }

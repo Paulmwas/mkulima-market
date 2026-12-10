@@ -20,7 +20,7 @@ test('Ask Mkulima AI shows the answer, sources and listing cards (mocked AI)', a
   await expect(ai.locator('.src')).toContainText('Trading safely');
   await expect(ai.locator('#l-1')).toContainText('KSh 38');
   // Both the card and the link in the reply open the listing's details.
-  await ai.locator('a.li#l-1').click();
+  await ai.locator('a.li:visible').first().click(); // side panel on desktop, under the answer on phones
   await expect(page).toHaveURL(/#\/listing\/1$/);
   await page.goBack();
   await ai.getByRole('link', { name: 'Shangi potatoes, Grade A', exact: true }).click();

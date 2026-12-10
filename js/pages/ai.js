@@ -358,7 +358,7 @@ async function ask(text, atts) {
       sv.innerHTML = data.sources.map(function (x, i) { return '<span data-n="' + (i + 1) + '">' + esc(x.title) + "</span>"; }).join("");
       m.body.appendChild(sv);
     }
-    if (data.listings && data.listings.length) { LI = data.listings; listings(); }
+    if (data.listings && data.listings.length) { LI = data.listings; listings(); inlineCards(m, LI); }
     actions(m, answer, null);
   }
   ctl = null; setBusy(false); toBottom();
@@ -394,12 +394,19 @@ $("gps").onclick = function () {
 };
 
 /* ---------- listings panel ---------- */
+function card(l, id) {
+  return '<a class="li"' + (id ? ' id="l-' + Number(l.id) + '"' : "") + ' href="#/listing/' + Number(l.id) + '"><h3>' + esc(l.title || l.commodity) + '</h3><div class="pr">KSh ' + Number(l.price_per_kg).toLocaleString() + ' <span class="m">/ kg, ' + T("askp") + '</span></div>' +
+    '<p class="m">' + esc(l.seller_name || "") + (l.area ? ", " + esc(l.area) : "") + '</p><p class="m">' + Number(l.quantity_kg).toLocaleString() + T("qty") + "</p>" +
+    (l.distance_km != null ? '<p class="m">' + Number(l.distance_km) + " km " + T("straight") + "</p>" : "") + (l.is_demo ? '<p class="m"><b>Demo</b></p>' : "") + '<span class="li-more">' + esc(T("details")) + "</span></a>";
+}
+// On phones the side panel is hidden, so the results sit right under the answer.
+function inlineCards(m, list) {
+  var d = document.createElement("div"); d.className = "inl"; d.setAttribute("aria-label", T("liH"));
+  d.innerHTML = list.map(function (l) { return card(l); }).join("");
+  m.body.appendChild(d);
+}
 function listings() {
-  $("ls").innerHTML = LI.length ? LI.map(function (l) {
-    return '<a class="li" id="l-' + Number(l.id) + '" href="#/listing/' + Number(l.id) + '"><h3>' + esc(l.title || l.commodity) + '</h3><div class="pr">KSh ' + Number(l.price_per_kg).toLocaleString() + ' <span class="m">/ kg, ' + T("askp") + '</span></div>' +
-      '<p class="m">' + esc(l.seller_name || "") + (l.area ? ", " + esc(l.area) : "") + '</p><p class="m">' + Number(l.quantity_kg).toLocaleString() + T("qty") + "</p>" +
-      (l.distance_km != null ? '<p class="m">' + Number(l.distance_km) + " km " + T("straight") + "</p>" : "") + (l.is_demo ? '<p class="m"><b>Demo</b></p>' : "") + '<span class="li-more">' + esc(T("details")) + "</span></a>";
-  }).join("") : '<div class="none">' + ICON.box + '<p class="m">' + esc(T("noli")) + "</p></div>";
+  $("ls").innerHTML = LI.length ? LI.map(function (l) { return card(l, true); }).join("") : '<div class="none">' + ICON.box + '<p class="m">' + esc(T("noli")) + "</p></div>";
 }
 
 /* ---------- market insights (live asking prices only) ---------- */
@@ -560,5 +567,11 @@ function scopedData(d) {
   }
   return d;
 }
+// Inside the dashboard the chat and the market insights are two separate pages (#/ai and #/market).
+document.addEventListener("mk:frame", function (e) {
+  var d = e.detail || {}, mine = d.framed && d.view === "ai";
+  root.host.classList.toggle("only-chat", !!mine && d.key !== "market");
+  root.host.classList.toggle("only-insights", !!mine && d.key === "market");
+});
 text(); grow(); loadMI();
 })(window.__r.ai);
