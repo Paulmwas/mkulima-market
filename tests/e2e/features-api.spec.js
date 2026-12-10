@@ -166,13 +166,15 @@ test.describe('blue badge, adverts, quotes, statistics', () => {
   test('plans: user applies, admin approves, plan changes; buyers cannot apply', async ({ baseURL }) => {
     const u = await newUser(baseURL, 'seller', 'plan');
     expect((await u.ctx.post('/api/plan/request', { data: { plan: 'free' } })).status()).toBe(409);
-    expect((await u.ctx.post('/api/plan/request', { data: { plan: 'biashara', paymentRef: 'ABC123' } })).status()).toBe(201);
+    expect((await u.ctx.post('/api/plan/request', { data: { plan: 'biashara' } })).status()).toBe(400); // the application form is required
+    const form = { contactName: 'Jane', phone: '+254712345678', businessName: 'Jane Farm', location: 'Nakuru' };
+    expect((await u.ctx.post('/api/plan/request', { data: { ...form, plan: 'biashara', paymentRef: 'ABC123' } })).status()).toBe(201);
     expect((await u.ctx.post('/api/plan/request', { data: { plan: 'agribusiness' } })).status()).toBe(409);
     expect((await u.ctx.get('/api/admin/plan-requests')).status()).toBe(401);
 
     const admin = await adminCtx(baseURL);
     const mine = (await (await admin.get('/api/admin/plan-requests?status=pending')).json()).find((p) => p.user_id === u.me.id);
-    expect(mine).toMatchObject({ plan: 'biashara', amount: 1000, payment_ref: 'ABC123' });
+    expect(mine).toMatchObject({ plan: 'biashara', amount: 1000, payment_ref: 'ABC123', business_name: 'Jane Farm' });
     expect((await admin.post(`/api/admin/plan-requests/${mine.id}/decision`, { data: { action: 'approve' } })).status()).toBe(200);
     expect((await admin.post(`/api/admin/plan-requests/${mine.id}/decision`, { data: { action: 'reject' } })).status()).toBe(409);
     expect((await (await u.ctx.get('/api/plan/me')).json()).current).toBe('biashara');

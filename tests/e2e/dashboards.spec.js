@@ -129,6 +129,31 @@ test('desktop: the hamburger collapses and restores the sidebar without hiding t
   await expect(d.locator('#dashGreeting')).toBeVisible();
 });
 
+test('sidebar buttons work while another page is open inside the dashboard', async ({ page }) => {
+  await login(page, 'seller');
+  await page.goto('/#/dashboard');
+  const d = view(page, 'dashboard');
+  await expect(d.locator('#sideRole')).toHaveText('Seller');
+  for (const name of ['badge', 'adverts', 'plan', 'location', 'listings', 'notifications', 'overview']) {
+    await page.evaluate(() => { location.hash = '#/profile'; });
+    await expect(page.locator('#v-profile #editBtn')).toBeVisible();
+    await openDashboardPage(page, name);
+    await expect(page).toHaveURL(/#\/dashboard$/);
+    await expect(d.locator('[data-dashboard-page="' + name + '"]')).toBeVisible();
+  }
+});
+
+test('follow and unfollow from a profile', async ({ page }) => {
+  await login(page, 'seller');
+  await page.goto('/#/profile');
+  const profile = view(page, 'profile');
+  const button = profile.locator('#sugBody .urow button[data-follow]').first();
+  const id = await button.getAttribute('data-follow');
+  await button.click();
+  await expect(profile.locator('#status')).toContainText('now following');
+  await page.request.delete('/api/users/' + id + '/follow'); // leave the shared database as we found it
+});
+
 // Once you are in the dashboard, its pages open inside it: the sidebar stays, there is a breadcrumb back,
 // and the public site navbar never takes over.
 test('pages opened from the dashboard stay inside the dashboard', async ({ page }) => {

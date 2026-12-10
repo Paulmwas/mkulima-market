@@ -83,6 +83,22 @@ test('blue badge request goes to admin and shows as pending', async ({ page }) =
   await expect(view(page, 'dashboard').locator('#badgeCard')).toContainText(/Request received|Valid until|pending/i);
 });
 
+test('upgrade button opens the plan application form and submits it', async ({ page }) => {
+  await login(page, 'seller');
+  await page.request.delete('/api/plan/request'); // the other project may have left one open
+  await page.goto('/#/dashboard');
+  const d = view(page, 'dashboard');
+  await d.locator('#upgradeBtn').click();
+  const form = d.locator('#planForm');
+  await form.locator('[name="plan"]').selectOption('agribusiness');
+  await form.locator('[name="businessName"]').fill('Kamau Farm');
+  await form.locator('[name="phone"]').fill('+254700100002');
+  await form.locator('[name="location"]').fill('Ol Kalou');
+  await form.getByRole('button', { name: 'Submit application' }).click();
+  await expect(d.locator('.plan-note')).toContainText('being reviewed');
+  await expect(d.locator('#upgradeBtn')).toHaveText('Application pending');
+});
+
 test('seller form limits photos to the plan allowance', async ({ page }) => {
   await login(page, 'seller');
   await page.goto('/#/seller-form');

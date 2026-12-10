@@ -686,7 +686,9 @@
     setBox('plansBox', '<div class="tw"><table class="stack"><thead><tr><th>User</th><th>Wants</th><th>Payment ref</th><th>Requested</th><th>Status</th><th>Decision</th></tr></thead><tbody>' + rows.map((p) => {
       const id = Number(p.id), pend = p.status === 'pending';
       return '<tr>' +
-        cell('User', '<strong class="wrap-text">' + esc(p.full_name) + '</strong><span class="sub wrap-text">' + esc(p.email) + '</span><span class="sub">' + esc(p.phone || 'no phone') + '</span>') +
+        cell('User', '<strong class="wrap-text">' + esc(p.full_name) + '</strong><span class="sub wrap-text">' + esc(p.email) + '</span><span class="sub">' + esc(p.phone || p.account_phone || 'no phone') + '</span>' +
+          (p.business_name ? '<span class="sub wrap-text"><strong>' + esc(p.business_name) + '</strong>, ' + esc(p.location) + '</span><span class="sub wrap-text">Contact: ' + esc(p.contact_name) + '</span>' : '') +
+          (p.details ? '<span class="sub wrap-text">' + esc(p.details) + '</span>' : '')) +
         cell('Wants', '<strong>' + esc(p.plan) + '</strong><span class="sub">KSh ' + fmtN(p.amount) + ' / month</span><span class="sub">now on ' + esc(p.current_plan) + '</span>') +
         cell('Payment ref', p.payment_ref ? '<span class="wrap-text">' + esc(p.payment_ref) + '</span>' : '<span class="muted">none given</span>') +
         cell('Requested', esc(fmtDateTime(p.requested_at))) +
