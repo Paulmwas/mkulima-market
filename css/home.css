@@ -427,3 +427,24 @@ h3{font-size:21px;font-weight:700}
   .sec-head:not(.center){flex-direction:column;align-items:stretch;gap:16px;margin-bottom:24px}
   .sec-head:not(.center)>.btn{justify-content:center}
 }
+
+.act-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+.act>span:not(.act-ic){min-width:0}
+.meta{flex-wrap:wrap;justify-content:flex-start;gap:6px 16px}
+.meta .gr{margin-left:auto;font-weight:700}
+.price small{white-space:nowrap}
+.card .seller{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.card .seller .sn{min-width:0;overflow-wrap:anywhere}
+/* Sponsored adverts */
+.ads-row{display:flex;gap:12px;overflow-x:auto;padding:4px 0;scroll-snap-type:x mandatory}
+.adc{flex:1 0 260px;display:grid;align-content:start;justify-items:start;gap:4px;padding:14px 16px;scroll-snap-align:start;text-align:left;font:inherit;color:var(--ink);background:var(--surf);border:1px solid var(--line);border-left:4px solid var(--amber);border-radius:var(--r);cursor:pointer;overflow-wrap:anywhere}
+.adc .spon{font-size:11px;font-weight:800;text-transform:uppercase;padding:3px 9px;border-radius:999px;background:var(--amber1);color:var(--amber)}
+.adc small{color:var(--mute)}
+@media(max-width:1080px){.act-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){
+  .act-grid,.grid-cards{grid-template-columns:minmax(0,1fr)}
+  .grid-cards{gap:16px}
+  .card .im{aspect-ratio:16/10}
+  .adc{flex:0 0 82%}
+  .adc:only-child{flex-basis:100%}
+}

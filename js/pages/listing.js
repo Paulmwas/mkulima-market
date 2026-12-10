@@ -99,7 +99,7 @@
       '<h1>' + esc(l.title) + '</h1>' +
       '<div class="price"><small>' + esc(L('Asking price', 'Bei ya kuuza')) + '</small><b>' + esc(MK.money(l.price_per_kg)) + ' <span>/ kg</span></b></div>' +
       '<dl class="facts">' +
-        '<div><dt>' + esc(L('Quantity', 'Kiasi')) + '</dt><dd>' + MK.num(l.quantity_kg) + ' kg' + (unit ? ' · ' + esc(unit) : '') + '</dd></div>' +
+        '<div><dt>' + esc(L('Quantity', 'Kiasi')) + '</dt><dd>' + MK.num(l.quantity_kg) + ' kg' + (unit ? '<small>' + esc(L('Packed in: ', 'Kifungashio: ') + unit) + '</small>' : '') + '</dd></div>' +
         '<div><dt>' + esc(L('Grade', 'Daraja')) + '</dt><dd>' + (l.grade ? esc(l.grade) : '—') + '</dd></div>' +
         '<div><dt>' + esc(L('Area', 'Eneo')) + '</dt><dd>' + (area ? esc(area) : '—') + '</dd></div>' +
         '<div><dt>' + esc(L('Posted', 'Imechapishwa')) + '</dt><dd>' + (posted ? esc(MK.fmtDate(posted)) : '—') + '</dd></div>' +

@@ -103,3 +103,19 @@ button,select{font-family:inherit}
 /* Listing-detail engagement styles remain below */
 /* Opened inside the dashboard: the dashboard supplies the page title, breadcrumb and spacing. */
 :host(.framed) .ls{padding:4px 0 48px;min-height:0}
+
+/* Votes, seller and page links */
+.eng{display:flex;gap:10px}
+.thumb{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border:1px solid var(--line2);border-radius:999px;background:var(--surf);color:var(--ink);font:700 15px var(--fb);cursor:pointer}
+.thumb svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.thumb[aria-pressed="true"]{background:var(--pill-bg);border-color:var(--g500);color:var(--pill-ink)}
+.thumb:disabled{opacity:.55;cursor:default}
+.note{margin:0;color:var(--mute);font-size:14px}
+.seller{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:16px 0;border-block:1px solid var(--line)}
+.seller .av{display:grid;place-items:center;flex:none;width:46px;height:46px;border-radius:50%;background:var(--pill-bg);color:var(--pill-ink);font-weight:800}
+.seller .who{flex:1;min-width:130px;display:grid;overflow-wrap:anywhere}
+.seller .who small{color:var(--mute);font-size:13.5px}
+.links{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.links .btn:last-child{grid-column:1/-1}
+@media(max-width:600px){.ls{padding-top:84px}}
+.facts dd small{display:block;font-weight:600;font-size:13px;color:var(--mute)}

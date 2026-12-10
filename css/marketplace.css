@@ -8,3 +8,9 @@
 .mk-ad small{color:var(--mute)}
 a.mk-ad:hover{border-color:var(--g500)}
 @media(max-width:560px){.mk-ad{flex:0 0 82%}.mk-ad:only-child{flex-basis:100%}}
+.mk-card img{height:auto}
+.mk-price small{font-size:13px;font-weight:400;color:var(--mute)}
+.mk-meta{flex-wrap:wrap;justify-content:flex-start;gap:4px 16px;font-size:14px}
+.mk-meta span:nth-child(3){margin-left:auto;font-weight:700}
+.mk-body{flex:1;align-content:start}
+@media(max-width:600px){.mk-grid{grid-template-columns:minmax(0,1fr)}.mk-card img{aspect-ratio:16/10}}

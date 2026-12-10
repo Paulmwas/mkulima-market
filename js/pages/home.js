@@ -170,8 +170,8 @@
       (l.is_demo ? '<span class="badge demo">Demo</span>' : '') + '</div>' +
       '<div class="b">' + (l.sponsored ? '<span class="spon">' + L('Sponsored', 'Imedhaminiwa') + '</span>' : '') + '<h3>' + esc(l.title) + '</h3>' +
       '<div class="price">' + money(l.price_per_kg) + ' <small>/ kg, ' + L('asking', 'bei ya kuuliza') + '</small></div>' +
-      '<div class="meta"><span>' + box + Number(l.quantity_kg).toLocaleString('en-KE') + ' kg</span><span>' + pin + esc(l.area || '-') + '</span></div>' +
-      '<div class="seller"><span class="sn">' + esc(l.seller_name) + (l.seller_verified ? ' ' + MK.verified() : '') + (grade ? ', ' + L('Grade ', 'Daraja ') + esc(grade) : '') + '</span>' +
+      '<div class="meta"><span>' + box + Number(l.quantity_kg).toLocaleString('en-KE') + ' kg</span><span>' + pin + esc(l.area || '-') + '</span>' + (grade ? '<span class="gr">' + L('Grade ', 'Daraja ') + esc(grade) + '</span>' : '') + '</div>' +
+      '<div class="seller"><span class="sn">' + esc(l.seller_name) + (l.seller_verified ? ' ' + MK.verified() : '') + '</span>' +
       '<span class="cstats">' +
         stat(I_UP, l, 1) + stat(I_DOWN, l, -1) +
       '</span></div>' +

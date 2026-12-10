@@ -47,9 +47,9 @@
       '<div class="mk-badges"><span>' + MK.statusPill(l.status) + '</span>' + (l.is_demo ? '<span class="mk-demo">Demo</span>' : '') + '</div>' +
       '<img src="' + imgFor(l) + '" alt="" loading="lazy" width="480" height="360">' +
       '<div class="mk-body">' + (l.sponsored ? '<span class="mk-spon">' + esc(L('Sponsored','Imedhaminiwa')) + '</span>' : '') +
-      '<h2>' + esc(l.title) + '</h2><div class="mk-price">KSh ' + Number(l.price_per_kg || 0).toLocaleString('en-KE') + '</div>' +
-      '<div class="mk-meta"><span>' + MK.num(l.quantity_kg) + ' kg</span><span>' + esc(l.area || '-') + '</span></div>' +
-      '<div class="mk-seller"><span>' + esc(l.seller_name || '') + (l.seller_verified ? ' ' + MK.verified() : '') + '</span><span>' + esc(grade) + '</span></div>' +
+      '<h2>' + esc(l.title) + '</h2><div class="mk-price">KSh ' + Number(l.price_per_kg || 0).toLocaleString('en-KE') + ' <small>/ kg, ' + esc(L('asking', 'bei ya kuuliza')) + '</small></div>' +
+      '<div class="mk-meta"><span>' + MK.num(l.quantity_kg) + ' kg</span><span>' + esc(l.area || '-') + '</span>' + (grade ? '<span>' + esc(grade) + '</span>' : '') + '</div>' +
+      '<div class="mk-seller"><span>' + esc(l.seller_name || '') + (l.seller_verified ? ' ' + MK.verified() : '') + '</span></div>' +
       '<a class="view-listing" href="#/listing/' + Number(l.id) + '"><span>' + esc(L('View listing', 'Fungua tangazo')) + '</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div></article>';
   }
 
