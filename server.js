@@ -35,7 +35,7 @@ const ADMIN_ENABLED = !!(ADMIN_EMAIL && ADMIN_PASSWORD.length >= 12);
 if (!ADMIN_ENABLED) console.warn('Admin login disabled: set ADMIN_EMAIL and ADMIN_PASSWORD (12+ characters) in .env.');
 
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY || '';
-const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
+const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-3.5-flash';
 const ANTHROPIC_API_KEY = process.env.ANTHROPIC_API_KEY || '';
 const ANTHROPIC_MODEL = process.env.ANTHROPIC_MODEL || 'claude-opus-5-5';
 

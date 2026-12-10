@@ -14,6 +14,7 @@
     lang = MK.lang ? MK.lang() : lang;
     root.querySelectorAll('[data-t]').forEach(function (e) { e.textContent = t(e.dataset.t); });
     root.querySelectorAll('[data-p]').forEach(function (e) { e.placeholder = lang === 'sw' ? SW[e.dataset.p] : EN['p_' + e.dataset.p]; });
+    renderAdverts();
     render();
   }
 
@@ -69,6 +70,26 @@
     var u = '/api/marketplace/listings?limit=200' + (query ? '&q=' + encodeURIComponent(query) : '');
     fetch(u).then(function (r) { return r.json(); }).then(function (d) { items = d.listings || []; render(); }).catch(function () { items = []; render(); });
   }
+
+  /* Sponsored adverts (only real, admin-approved ones). Adverts with nowhere to go are not clickable. */
+  var adverts = [];
+  function renderAdverts() {
+    $('mkAds').hidden = !adverts.length;
+    $('mkAds').innerHTML = adverts.map(function (a) {
+      var url = a.link_url && /^https?:\/\//i.test(a.link_url) ? a.link_url : '';
+      var href = url || (a.listing_id ? '#/listing/' + Number(a.listing_id) : '');
+      var tag = href ? 'a' : 'div';
+      return '<' + tag + ' class="mk-ad" data-id="' + Number(a.id) + '"' + (href ? ' href="' + esc(href) + '"' : '') + (url ? ' target="_blank" rel="noopener noreferrer"' : '') + '>' +
+        '<span class="mk-spon">' + esc(L('Sponsored', 'Imedhaminiwa')) + '</span><b>' + esc(a.title) + '</b>' +
+        (a.body ? '<span>' + esc(a.body) + '</span>' : '') + (a.advertiser ? '<small>' + esc(a.advertiser) + '</small>' : '') + '</' + tag + '>';
+    }).join('');
+  }
+  $('mkAds').onclick = function (e) {
+    var a = e.target.closest('a.mk-ad');
+    if (a) fetch('/api/adverts/' + Number(a.dataset.id) + '/click', { method: 'POST', keepalive: true }).catch(function () {});
+  };
+  fetch('/api/adverts/active').then(function (r) { return r.json(); })
+    .then(function (d) { adverts = d.adverts || []; renderAdverts(); }).catch(function () {});
 
   $('mkSearch').onsubmit = function (e) {
     e.preventDefault(); query = $('mkQuery').value.trim(); place = $('mkPlace').value.trim(); cat = 'all'; chips();

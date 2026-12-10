@@ -96,7 +96,7 @@
   }
   var token = 0;
   function route() {
-    var parts = (location.hash || "#/home").replace(/^#\/?/, "").split("/"), k = parts[0] || "home";
+    var parts = (location.hash || "#/home").replace(/^#\/?/, "").split("/"), k = parts[0].split("?")[0] || "home"; // "#/marketplace?q=maize" is still the marketplace
     if (k == "home" && parts[1]) k = parts[1];
     if (!R[k]) k = "home";
     var mine = ++token;

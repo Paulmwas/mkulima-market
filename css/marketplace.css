@@ -2,3 +2,9 @@
 /* Opened inside the dashboard: the dashboard supplies the page title, breadcrumb and spacing. */
 :host(.framed) .marketplace{padding-top:0}
 :host(.framed) .mk-head .eyebrow{display:none}
+.mk-ads{display:flex;gap:12px;overflow-x:auto;margin-top:20px;padding-bottom:4px;scroll-snap-type:x mandatory}
+.mk-ads[hidden]{display:none}
+.mk-ad{flex:1 0 260px;display:grid;align-content:start;justify-items:start;gap:4px;padding:14px 16px;scroll-snap-align:start;border:1px solid var(--line);border-left:4px solid #b07514;border-radius:var(--r);background:var(--surf);color:var(--ink);text-decoration:none;overflow-wrap:anywhere}
+.mk-ad small{color:var(--mute)}
+a.mk-ad:hover{border-color:var(--g500)}
+@media(max-width:560px){.mk-ad{flex:0 0 82%}.mk-ad:only-child{flex-basis:100%}}

@@ -120,3 +120,17 @@ test.describe('dark mode', () => {
     expect(errors).toEqual([]);
   });
 });
+
+test('marketplace search stays on the marketplace and adverts are shown', async ({ page }) => {
+  await page.route('**/api/adverts/active', (r) => r.fulfill({ json: { adverts: [{ id: 1, title: 'Mangoes in bulk', body: 'Per sack', link_url: null, listing_id: 1, advertiser: 'Wakulima' }] } }));
+  await page.goto('/#/marketplace');
+  const m = page.locator('#v-marketplace');
+  await expect(m.locator('.mk-ad')).toContainText('Mangoes in bulk');
+  await m.locator('#mkQuery').fill('potatoes');
+  await m.getByRole('button', { name: 'Search' }).click();
+  await expect(page).toHaveURL(/#\/marketplace\?q=potatoes$/);
+  await expect(m).toHaveClass(/on/);
+  await expect(m.locator('.mk-card h2').first()).toContainText(/potatoes/i);
+  await m.locator('.mk-ad').click();
+  await expect(page).toHaveURL(/#\/listing\/1$/);
+});
