@@ -37,7 +37,7 @@
       if (active) found = true;
     });
     if (!found) name = 'overview';
-    root.querySelectorAll('[data-dashboard-page-link]').forEach(function (link) {
+    root.querySelectorAll('.nav-link').forEach(function (link) { // also clears Marketplace, Map, My profile...
       var active = link.dataset.dashboardPageLink === name;
       link.classList.toggle('nav-active', active);
       if (active) link.setAttribute('aria-current', 'page'); else link.removeAttribute('aria-current');
@@ -650,7 +650,7 @@
     $('dashGreeting').textContent = title;
     $('headPills').innerHTML = ''; $('primaryAction').hidden = true; $('upgradeBtn').hidden = true;
     root.querySelectorAll('.nav-link').forEach(function (l) { l.classList.remove('nav-active'); l.removeAttribute('aria-current'); });
-    var on = root.querySelector(w.nav && ['ai', 'map', 'profile', 'marketplace'].indexOf(w.nav) >= 0 ? '.nav-link[data-route="' + w.nav + '"]' : '.nav-link[data-dashboard-page-link="' + w.nav + '"]');
+    var on = root.querySelector('.nav-link[href="#/' + w.nav + '"], .nav-link[data-dashboard-page-link="' + w.nav + '"]');
     if (on) { on.classList.add('nav-active'); on.setAttribute('aria-current', 'page'); }
     $('workArea').scrollTop = 0;
     say('');

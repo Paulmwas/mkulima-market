@@ -143,6 +143,21 @@ test('sidebar buttons work while another page is open inside the dashboard', asy
   }
 });
 
+test('exactly one sidebar item is highlighted after moving between pages', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'desktop sidebar');
+  await login(page, 'seller');
+  await page.goto('/#/dashboard');
+  const d = view(page, 'dashboard');
+  await expect(d.locator('#sideRole')).toHaveText('Seller');
+  const active = d.locator('.nav-link.nav-active');
+  for (const target of ['[href="#/marketplace"]', '[data-dashboard-page-link="overview"]', '[href="#/ai"]', '[href="#/map"]',
+    '[data-dashboard-page-link="badge"]', '[href="#/profile"]', '[data-dashboard-page-link="listings"]']) {
+    await d.locator('.nav-link' + target).click();
+    await expect(active).toHaveCount(1);
+    await expect(d.locator('.nav-link' + target)).toHaveClass(/nav-active/);
+  }
+});
+
 test('follow and unfollow from a profile', async ({ page }) => {
   await login(page, 'seller');
   await page.goto('/#/profile');
