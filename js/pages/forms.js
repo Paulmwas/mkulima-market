@@ -293,7 +293,7 @@
       function setMsg(html) { msg.innerHTML = html || ''; }
       function planName() { var u = MK.me || meCache; return u ? (PLAN_NAME[u.plan] || String(u.plan || 'Free')) : 'Free'; }
       function total() { return existing.length + pending.length; }
-      function limitMsg() { return MK.esc(m('atLimit', planName(), limit)) + ' <a href="#/home/pricing">' + MK.esc(m('upgrade')) + '</a>'; }
+      function limitMsg() { return MK.esc(m('atLimit', planName(), limit)) + ' <a href="#/dashboard/plan">' + MK.esc(m('upgrade')) + '</a>'; }
       ctx.drawPhotos = function () {
         var n = 0;
         var html = existing.map(function (id) {

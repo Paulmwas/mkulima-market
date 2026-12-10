@@ -253,3 +253,15 @@ input:hover,select:hover,textarea:hover{border-color:var(--g400)}
   .two{grid-template-columns:1fr}.card{padding:16px}.thumb-img{width:64px;height:64px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* plan picker */
+.plan-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin-top:16px}
+.plan-opt{display:flex;flex-direction:column;gap:10px;align-items:flex-start;padding:18px;border:1px solid var(--line);border-radius:14px;background:var(--surf2)}
+.plan-opt.current{border-color:currentColor}
+.plan-opt h3{margin:0}
+.plan-price{margin:0;font-size:1.5rem;font-weight:800}
+.plan-price small{font-size:.8rem;font-weight:500;opacity:.75}
+.plan-opt ul{margin:0;padding-left:18px;display:grid;gap:6px;flex:1}
+.plan-opt .btn{width:100%;justify-content:center}
+.plan-note{margin-top:14px;padding:14px;border:1px solid var(--line);border-radius:14px;display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.plan-note p{margin:0}

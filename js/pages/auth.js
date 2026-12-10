@@ -85,7 +85,7 @@
     post("/api/register", { fullName: f.fullName.value.trim(), email: f.email.value.trim(), phone: f.phone.value.trim(), password: f.password.value, role: role })
       .then(function () {
         saveLocalUser({ fullName: f.fullName.value.trim(), email: f.email.value.trim(), phone: f.phone.value.trim(), role: role });
-        location.hash = "#/dashboard";
+        location.hash = location.hash.indexOf("/plan") > 0 ? "#/dashboard/plan" : "#/dashboard";
       })
       .catch(function (err) { fail(form, err.message || m.reg); })
       .then(function () { busy(form, false); });

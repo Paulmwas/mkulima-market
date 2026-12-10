@@ -163,6 +163,24 @@ test.describe('followers, ratings and profiles', () => {
 });
 
 test.describe('blue badge, adverts, quotes, statistics', () => {
+  test('plans: user applies, admin approves, plan changes; buyers cannot apply', async ({ baseURL }) => {
+    const u = await newUser(baseURL, 'seller', 'plan');
+    expect((await u.ctx.post('/api/plan/request', { data: { plan: 'free' } })).status()).toBe(409);
+    expect((await u.ctx.post('/api/plan/request', { data: { plan: 'biashara', paymentRef: 'ABC123' } })).status()).toBe(201);
+    expect((await u.ctx.post('/api/plan/request', { data: { plan: 'agribusiness' } })).status()).toBe(409);
+    expect((await u.ctx.get('/api/admin/plan-requests')).status()).toBe(401);
+
+    const admin = await adminCtx(baseURL);
+    const mine = (await (await admin.get('/api/admin/plan-requests?status=pending')).json()).find((p) => p.user_id === u.me.id);
+    expect(mine).toMatchObject({ plan: 'biashara', amount: 1000, payment_ref: 'ABC123' });
+    expect((await admin.post(`/api/admin/plan-requests/${mine.id}/decision`, { data: { action: 'approve' } })).status()).toBe(200);
+    expect((await admin.post(`/api/admin/plan-requests/${mine.id}/decision`, { data: { action: 'reject' } })).status()).toBe(409);
+    expect((await (await u.ctx.get('/api/plan/me')).json()).current).toBe('biashara');
+
+    const buyer = await newUser(baseURL, 'buyer', 'planbuyer');
+    expect((await buyer.ctx.post('/api/plan/request', { data: { plan: 'biashara' } })).status()).toBe(403);
+  });
+
   test('blue badge: KSh 2,000, request, admin verifies, valid for 6 months, no early renewal', async ({ baseURL }) => {
     const u = await newUser(baseURL, 'seller', 'badge');
     let s = await (await u.ctx.get('/api/badge/me')).json();

@@ -24,7 +24,7 @@
   };
   var T = MK.i18n(root, SW, function () { renderAll(); });
 
-  var S = { token: 0, stats: null, badge: null, adverts: null, notifs: null, listings: null, routes: null, quotes: null, err: {}, badgeOpen: false, page: 'overview' };
+  var S = { token: 0, plan: null, planPick: '', stats: null, badge: null, adverts: null, notifs: null, listings: null, routes: null, quotes: null, err: {}, badgeOpen: false, page: 'overview' };
 
   function say(text, isError) { var s = $('dashStatus'); s.textContent = text || ''; s.className = 'dash-status' + (text ? (isError ? ' err' : '') : ''); }
   function setPage(name) {
@@ -323,12 +323,39 @@
   function qStatus(s) { return s === 'accepted' ? L('Accepted', 'Imekubaliwa') : s === 'declined' ? L('Declined', 'Imekataliwa') : L('Pending', 'Inasubiri'); }
 
   /* ---------------- plan ---------------- */
+  var PLAN_PERKS = {
+    free: [['Up to 5 active listings', 'Hadi matangazo 5 hai'], ['Ask Mkulima AI and Auto-write', 'Uliza Mkulima AI na uandishi wa kiotomatiki'], ['Basic profile', 'Wasifu wa msingi']],
+    biashara: [['Up to 25 active listings', 'Hadi matangazo 25 hai'], ['Market insights and enquiry stats', 'Taarifa za soko na takwimu za maulizo']],
+    agribusiness: [['Unlimited listings', 'Matangazo bila kikomo'], ['Dedicated customer service', 'Huduma maalum kwa wateja']]
+  };
   function renderPlan() {
-    var lim = limitOf();
-    $('planCard').innerHTML = '<h2>' + esc(L('Your plan: ', 'Mpango wako: ') + planName()) + '</h2><p class="sub">' +
-      esc(L('Up to ' + lim + ' photos per listing.', 'Hadi picha ' + lim + ' kwa kila tangazo.')) + ' ' +
-      esc(L('Contact us to upgrade. Our team changes plans; there is no online payment yet.', 'Wasiliana nasi ili kupandisha mpango. Timu yetu hubadilisha mipango; bado hakuna malipo mtandaoni.')) +
-      '</p><a class="link" href="#/home/pricing">' + esc(L('See plans and pricing', 'Tazama mipango na bei')) + '</a>';
+    var c = $('planCard');
+    if (S.err.plan) { c.innerHTML = loadErr('plan'); return; }
+    var d = S.plan; if (!d) return;
+    var req = d.request, pending = req && req.status === 'pending';
+    function nameOf(k) { var p = PLAN[k]; return p ? L(p[0], p[1]) : k; }
+    var note = '';
+    if (pending) note = '<div class="plan-note"><p><b>' + esc(L('Your request for ' + nameOf(req.plan) + ' is being reviewed.', 'Ombi lako la ' + nameOf(req.plan) + ' linakaguliwa.')) + '</b> ' + esc(L('Our team will contact you to confirm payment.', 'Timu yetu itawasiliana nawe kuthibitisha malipo.')) + '</p><button class="btn small outline" type="button" data-act="plan-cancel">' + esc(L('Cancel request', 'Ghairi ombi')) + '</button></div>';
+    else if (req && req.status === 'rejected' && req.plan !== d.current) note = '<div class="plan-note"><p><b>' + esc(L('Your request for ' + nameOf(req.plan) + ' was not approved.', 'Ombi lako la ' + nameOf(req.plan) + ' halikuidhinishwa.')) + '</b>' + (req.note ? ' ' + esc(L('Reason: ', 'Sababu: ') + req.note) : '') + '</p></div>';
+    var cards = d.plans.map(function (p) {
+      var mine = p.key === d.current;
+      var perks = [L(p.images + ' photos per listing', 'Picha ' + p.images + ' kwa kila tangazo')].concat((PLAN_PERKS[p.key] || []).map(function (x) { return L(x[0], x[1]); }));
+      return '<article class="plan-opt' + (mine ? ' current' : '') + '" data-plan="' + p.key + '"><h3>' + esc(nameOf(p.key)) + '</h3>' +
+        '<p class="plan-price">' + esc('KSh ' + n(p.price)) + ' <small>' + esc(L('/ month', '/ mwezi')) + '</small></p>' +
+        '<ul>' + perks.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' +
+        (mine ? '<span class="pill line">' + esc(L('Your current plan', 'Mpango wako wa sasa')) + '</span>'
+          : pending ? (req.plan === p.key ? '<span class="pill line">' + esc(L('Requested', 'Umeombwa')) + '</span>' : '')
+          : '<button class="btn ' + (p.price ? 'primary' : 'outline') + '" type="button" data-act="plan-pick" data-plan="' + p.key + '">' + esc(p.price ? L('Apply for ' + nameOf(p.key), 'Omba ' + nameOf(p.key)) : L('Switch to Free', 'Rudi kwa Bure')) + '</button>') +
+        '</article>';
+    }).join('');
+    var pick = !pending && S.planPick && S.planPick !== d.current ? S.planPick : '';
+    var picked = d.plans.filter(function (p) { return p.key === pick; })[0];
+    var form = picked ? '<form class="form-in" id="planForm"><h3>' + esc(L('Apply for ' + nameOf(pick), 'Omba ' + nameOf(pick))) + '</h3>' +
+      (picked.price ? '<label><span>' + esc(L('M-Pesa payment reference (optional)', 'Namba ya malipo ya M-Pesa (si lazima)')) + '</span><input name="paymentRef" maxlength="40" autocomplete="off"></label>' : '') +
+      '<div class="lc-actions"><button class="btn primary" type="submit">' + esc(L('Send request', 'Tuma ombi')) + '</button><button class="btn outline" type="button" data-act="plan-close">' + esc(L('Cancel', 'Ghairi')) + '</button></div></form>' : '';
+    c.innerHTML = '<h2>' + esc(L('Your plan: ', 'Mpango wako: ') + planName()) + '</h2><p class="sub">' +
+      esc(L('Choose a plan and send a request. Our team confirms payment and switches your plan; there is no online payment yet.', 'Chagua mpango na utume ombi. Timu yetu huthibitisha malipo na kubadilisha mpango wako; bado hakuna malipo mtandaoni.')) + '</p>' +
+      note + '<div class="plan-grid">' + cards + '</div>' + form;
   }
 
   function attnItem(tone, icon, text, hint, page, label) {
@@ -365,6 +392,7 @@
     if ($('adCard')) $('adCard').hidden = role === 'buyer' || role === 'transporter';
     if ($('badgeCard')) $('badgeCard').hidden = role === 'buyer';
     if ($('planCard') && role === 'buyer') $('planCard').hidden = true;
+    if (role === 'buyer' && S.page === 'plan') setPage('overview');
     renderHead(); renderRoleActions(); renderStats(); renderChart(); renderBadge(); renderAdverts(); renderNotifs(); renderListings(); renderRoutes(); renderPlan();
   }
 
@@ -378,10 +406,10 @@
       ['notifList', 'listingGrid', 'routeGrid'].forEach(function (id) { $(id).innerHTML = '<div class="skel"></div>'; });
       renderHead();
     }
-    var keys = ['stats', 'badge', 'adverts', 'notifs', 'listings', 'routes', 'quotes'];
+    var keys = ['stats', 'badge', 'adverts', 'notifs', 'listings', 'routes', 'quotes', 'plan'];
     var calls = [
       MK.api('GET', '/api/dashboard/stats'), MK.api('GET', '/api/badge/me'), MK.api('GET', '/api/adverts/me'),
-      MK.api('GET', '/api/notifications?limit=30'), MK.api('GET', '/api/listings'), MK.api('GET', '/api/routes'), MK.api('GET', '/api/quote-requests/me')
+      MK.api('GET', '/api/notifications?limit=30'), MK.api('GET', '/api/listings'), MK.api('GET', '/api/routes'), MK.api('GET', '/api/quote-requests/me'), MK.api('GET', '/api/plan/me')
     ];
     return Promise.allSettled(calls).then(function (res) {
       if (tok !== S.token) return;
@@ -456,6 +484,13 @@
     }
     if (act === 'badge-open') { S.badgeOpen = true; var f = $('badgeForm'); f.hidden = false; t.setAttribute('aria-expanded', 'true'); f.querySelector('input').focus(); return; }
     if (act === 'badge-close') { S.badgeOpen = false; $('badgeForm').hidden = true; return; }
+    if (act === 'plan-pick') { S.planPick = t.dataset.plan; renderPlan(); var pf = $('planForm'); pf.scrollIntoView({ block: 'nearest' }); (pf.querySelector('input') || pf.querySelector('button')).focus(); return; }
+    if (act === 'plan-close') { S.planPick = ''; renderPlan(); return; }
+    if (act === 'plan-cancel') {
+      t.disabled = true;
+      MK.api('DELETE', '/api/plan/request').then(function () { say(L('Request cancelled.', 'Ombi limeghairiwa.')); load(true); }).catch(function (err) { t.disabled = false; fail(err); });
+      return;
+    }
     if (act === 'notif') {
       var link = t.dataset.link, nid = Number(t.dataset.id);
       MK.api('POST', '/api/notifications/read', { ids: [nid] }).catch(function () {}).then(function () {
@@ -474,6 +509,10 @@
     if (f.id === 'badgeForm') {
       MK.api('POST', '/api/badge/request', { paymentRef: f.paymentRef.value.trim() }).then(function () {
         S.badgeOpen = false; say(L('Request received. Our team will contact you to arrange the visit.', 'Ombi limepokelewa. Timu yetu itakupigia kupanga ziara.')); load(true);
+      }).catch(fail).then(done);
+    } else if (f.id === 'planForm') {
+      MK.api('POST', '/api/plan/request', { plan: S.planPick, paymentRef: f.paymentRef ? f.paymentRef.value.trim() : '' }).then(function () {
+        S.planPick = ''; say(L('Request sent. Our team will confirm payment and switch your plan.', 'Ombi limetumwa. Timu yetu itathibitisha malipo na kubadilisha mpango wako.')); load(true);
       }).catch(fail).then(done);
     } else if (f.id === 'advertForm') {
       var title = f.title.value.trim(), link = f.linkUrl.value.trim();
@@ -578,7 +617,7 @@
   });
 
   /* ---------------- events ---------------- */
-  document.addEventListener('mk:route', function (e) { if (e.detail && e.detail.view === 'dashboard') { say(''); setPage(S.pendingPage || 'overview'); S.pendingPage = null; setSidebarOpen(!window.matchMedia('(max-width:760px)').matches); S.badgeOpen = false; load(); } });
+  document.addEventListener('mk:route', function (e) { if (e.detail && e.detail.view === 'dashboard') { say(''); setPage(location.hash.split('/')[2] || S.pendingPage || 'overview'); S.pendingPage = null; S.planPick = ''; setSidebarOpen(!window.matchMedia('(max-width:760px)').matches); S.badgeOpen = false; load(); } });
   document.addEventListener('mk:auth', function () { if (active() && MK.me) load(); });
   document.addEventListener('mk:notifications-read', function () {
     if (!active()) return;

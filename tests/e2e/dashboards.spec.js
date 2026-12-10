@@ -98,7 +98,7 @@ test('admin dashboard: every section fits the screen and can be reached from the
   await page.locator('#adminEmail').fill(ADMIN.email);
   await page.locator('#adminPassword').fill(ADMIN.password);
   await page.locator('#loginBtn').click();
-  const sections = ['overview', 'users', 'badges', 'adverts', 'listings', 'routes', 'ratings', 'kb'];
+  const sections = ['overview', 'users', 'badges', 'plans', 'adverts', 'listings', 'routes', 'ratings', 'kb'];
   for (const sec of sections) {
     if (isMobile && !(await page.locator('.nav-btn[data-sec="' + sec + '"]').isVisible())) await page.locator('#menuBtn').click();
     const btn = page.locator('.nav-btn[data-sec="' + sec + '"]');

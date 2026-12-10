@@ -109,6 +109,8 @@
     advert_ended: ['"{title}" has ended.', '"{title}" limeisha.', 'ad'],
     quote_request: ['{name} asked for a quote: {loadKg} kg on "{route}".', '{name} ameomba bei: kg {loadKg} kwenye "{route}".', 'truck'],
     quote_response: ['{name} {status} your quote request.', '{name} {status} ombi lako la bei.', 'truck'],
+    plan_requested: ['We received your request for the {plan} plan. Our team will confirm payment.', 'Tumepokea ombi lako la mpango wa {plan}. Timu yetu itathibitisha malipo.', 'info'],
+    plan_rejected: ['Your request for the {plan} plan was not approved. {note}', 'Ombi lako la mpango wa {plan} halikuidhinishwa. {note}', 'info'],
     plan_changed: ['Your plan is now {plan} ({images} photos per listing).', 'Mpango wako sasa ni {plan} (picha {images} kwa kila tangazo).', 'info']
   };
   var STATUS_WORD = { accepted: ['accepted', 'amekubali'], declined: ['declined', 'amekataa'] };

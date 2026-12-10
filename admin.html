@@ -288,6 +288,18 @@
         </div>
       </section>
 
+      <!-- Plan requests -->
+      <section id="sec-plans" data-sec="plans" class="hidden" aria-labelledby="secTitle">
+        <div class="panel">
+          <div class="toolbar">
+            <div><span class="flabel" id="pfLabel">Status</span>
+              <div class="seg" id="planSeg" role="group" aria-labelledby="pfLabel"></div></div>
+          </div>
+          <div class="pbody small muted" style="padding-bottom:0">Approve only after the payment is confirmed. Approving switches the user's plan straight away.</div>
+          <div id="plansBox"></div>
+        </div>
+      </section>
+
       <!-- Adverts -->
       <section id="sec-adverts" data-sec="adverts" class="hidden" aria-labelledby="secTitle">
         <div class="panel">
@@ -357,12 +369,13 @@
 (function () {
   'use strict';
   const $ = (id) => document.getElementById(id);
-  const state = { sec: 'overview', stats: null, users: [], listings: [], routes: [], ratings: [], badges: [], adverts: [], kb: [], badgeFilter: 'pending', advertFilter: 'pending', loaded: {}, pending: { badges: 0, adverts: 0 }, armed: null };
+  const state = { sec: 'overview', stats: null, users: [], listings: [], routes: [], ratings: [], badges: [], plans: [], adverts: [], kb: [], badgeFilter: 'pending', planFilter: 'pending', advertFilter: 'pending', loaded: {}, pending: { badges: 0, plans: 0, adverts: 0 }, armed: null };
 
   const SECTIONS = [
     { id: 'overview', label: 'Overview', desc: 'Live numbers straight from the database.', icon: '<path d="M3 12 12 3l9 9"/><path d="M5 10v10h5v-6h4v6h5V10"/>' },
     { id: 'users', label: 'Users', desc: 'Roles, plans, badges and accounts.', icon: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14c2.2.6 3.5 2.5 3.5 6"/>', search: true },
     { id: 'badges', label: 'Blue badges', desc: 'Verification requests: visit done and payment confirmed.', icon: '<path d="M12 2.5 14.6 5l3.6-.2.6 3.5 3 2L20 13.5l.8 3.5-3.4 1.2L15.5 21 12 19.5 8.5 21l-1.9-3.8L3.2 16l.8-3.5L2 10.3l3-2 .6-3.5L9.4 5z"/><path d="m8.5 12 2.4 2.4 4.6-4.8"/>', badge: 'badges' },
+    { id: 'plans', label: 'Plan requests', desc: 'Users asking to change plan.', icon: '<rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19"/>', badge: 'plans' },
     { id: 'adverts', label: 'Adverts', desc: 'Adverts and sponsored listings.', icon: '<path d="M3 11v3a1 1 0 0 0 1 1h3l8 4V6L7 10H4a1 1 0 0 0-1 1z"/><path d="M19 9a4 4 0 0 1 0 6"/>', badge: 'adverts' },
     { id: 'listings', label: 'Listings', desc: 'Everything sellers have listed.', icon: '<path d="M4 7h16l-1.5 12h-13z"/><path d="M8 7a4 4 0 0 1 8 0"/>', search: true },
     { id: 'routes', label: 'Routes', desc: 'Transporter routes.', icon: '<circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18H14a3 3 0 0 0 0-6h-4a3 3 0 0 1 0-6h5.5"/>', search: true },
@@ -472,7 +485,7 @@
     updateCounts();
   }
   function updateCounts() {
-    ['badges', 'adverts'].forEach((k) => {
+    ['badges', 'plans', 'adverts'].forEach((k) => {
       const el = $('cnt-' + k); if (!el) return;
       const n = state.pending[k];
       el.textContent = n; el.classList.toggle('hidden', !n);
@@ -482,7 +495,7 @@
   async function refreshCounts() {
     try {
       const s = await api('GET', '/api/admin/stats');
-      state.stats = s; state.pending.badges = num(s.badgesPending); state.pending.adverts = num(s.advertsPending);
+      state.stats = s; state.pending.plans = num(s.plansPending); state.pending.badges = num(s.badgesPending); state.pending.adverts = num(s.advertsPending);
       updateCounts();
       if (state.sec === 'overview') renderOverview();
     } catch (e) { /* surfaced where it matters */ }
@@ -505,9 +518,9 @@
   }
   function loadSection(id) {
     state.loaded[id] = true;
-    ({ overview: loadOverview, users: loadUsers, badges: loadBadges, adverts: loadAdverts, listings: loadListings, routes: loadRoutes, ratings: loadRatings, kb: loadKb }[id])();
+    ({ overview: loadOverview, users: loadUsers, badges: loadBadges, plans: loadPlans, adverts: loadAdverts, listings: loadListings, routes: loadRoutes, ratings: loadRatings, kb: loadKb }[id])();
   }
-  function reload(id) { return ({ overview: loadOverview, users: loadUsers, badges: loadBadges, adverts: loadAdverts, listings: loadListings, routes: loadRoutes, ratings: loadRatings, kb: loadKb }[id])(); }
+  function reload(id) { return ({ overview: loadOverview, users: loadUsers, badges: loadBadges, plans: loadPlans, adverts: loadAdverts, listings: loadListings, routes: loadRoutes, ratings: loadRatings, kb: loadKb }[id])(); }
 
   function openMenu() { $('side').classList.add('open'); $('scrim').classList.remove('hidden'); $('menuBtn').setAttribute('aria-expanded', 'true'); }
   function closeMenu() { $('side').classList.remove('open'); $('scrim').classList.add('hidden'); $('menuBtn').setAttribute('aria-expanded', 'false'); }
@@ -541,6 +554,7 @@
     try {
       state.stats = await api('GET', '/api/admin/stats');
       state.pending.badges = num(state.stats.badgesPending); state.pending.adverts = num(state.stats.advertsPending);
+      state.pending.plans = num(state.stats.plansPending);
       state.refreshedAt = new Date();
       updateCounts(); renderOverview();
     } catch (e) {
@@ -561,6 +575,7 @@
     const planTxt = ['free', 'biashara', 'agribusiness'].map((p) => p + ' ' + fmtN(plans[p])).join(' / ');
     const pend = [
       [num(s.badgesPending), 'Blue badge requests', 'Review and verify', '#badges'],
+      [num(s.plansPending), 'Plan requests', 'Confirm payment and approve', '#plans'],
       [num(s.advertsPending), 'Adverts awaiting approval', 'Approve or reject', '#adverts']
     ].filter((p) => p[0] > 0);
     setBox('attn', pend.length ? pend.map((p) => '<a href="' + p[3] + '"><span class="n">' + fmtN(p[0]) + '</span><span><span class="t">' + esc(p[1]) + '</span><br><span class="d">' + esc(p[2]) + '</span></span></a>').join('') : '<div class="ok">Nothing is waiting for you. New badge requests and adverts will show up here.</div>');
@@ -655,6 +670,30 @@
         cell('Decision', pend ? '<div class="field" style="margin:0 0 8px"><label class="sr" for="bn' + id + '">Note for ' + esc(b.full_name) + '</label><input class="note-in" id="bn' + id + '" type="text" maxlength="300" placeholder="Note (optional)"></div>' +
           '<div class="acts"><button class="btn sm ok" type="button" data-act="badge-verify" data-id="' + id + '">Verify (visit done and payment confirmed)</button><button class="btn sm danger" type="button" data-act="badge-reject" data-id="' + id + '">Reject</button></div>' +
           '<span class="sub">Verifying grants 6 months' + (b.badge_until ? ' on top of the current end date' : '') + '.</span>' : '<span class="muted">' + esc(b.decided_at ? 'Decided ' + fmtDate(b.decided_at) : '') + '</span>', 'nolabel') + '</tr>';
+    }).join('') + '</tbody></table></div>');
+  }
+
+  /* ---------- plan requests ---------- */
+  async function loadPlans() {
+    renderSeg('planSeg', [['pending', 'Pending'], ['approved', 'Approved'], ['rejected', 'Rejected'], ['', 'All']], state.planFilter, 'pf');
+    loadingBox('plansBox');
+    try { state.plans = await api('GET', '/api/admin/plan-requests' + qs({ status: state.planFilter })); renderPlans(); }
+    catch (e) { errorBox('plansBox', e, 'plans'); }
+  }
+  function renderPlans() {
+    const rows = state.plans || [];
+    if (!rows.length) { setBox('plansBox', '<div class="empty">' + (state.planFilter === 'pending' ? 'No pending plan requests.' : 'No plan requests with this status.') + '</div>'); return; }
+    setBox('plansBox', '<div class="tw"><table class="stack"><thead><tr><th>User</th><th>Wants</th><th>Payment ref</th><th>Requested</th><th>Status</th><th>Decision</th></tr></thead><tbody>' + rows.map((p) => {
+      const id = Number(p.id), pend = p.status === 'pending';
+      return '<tr>' +
+        cell('User', '<strong class="wrap-text">' + esc(p.full_name) + '</strong><span class="sub wrap-text">' + esc(p.email) + '</span><span class="sub">' + esc(p.phone || 'no phone') + '</span>') +
+        cell('Wants', '<strong>' + esc(p.plan) + '</strong><span class="sub">KSh ' + fmtN(p.amount) + ' / month</span><span class="sub">now on ' + esc(p.current_plan) + '</span>') +
+        cell('Payment ref', p.payment_ref ? '<span class="wrap-text">' + esc(p.payment_ref) + '</span>' : '<span class="muted">none given</span>') +
+        cell('Requested', esc(fmtDateTime(p.requested_at))) +
+        cell('Status', chip(p.status, p.status === 'approved' ? 'good' : p.status === 'rejected' ? 'bad' : '') + (!pend && p.note ? '<span class="sub wrap-text">Note: ' + esc(p.note) + '</span>' : '')) +
+        cell('Decision', pend ? '<div class="field" style="margin:0 0 8px"><label class="sr" for="pn' + id + '">Note for ' + esc(p.full_name) + '</label><input class="note-in" id="pn' + id + '" type="text" maxlength="300" placeholder="Note (optional)"></div>' +
+          '<div class="acts"><button class="btn sm ok" type="button" data-act="plan-approve" data-id="' + id + '">Approve (payment confirmed)</button><button class="btn sm danger" type="button" data-act="plan-reject" data-id="' + id + '">Reject</button></div>'
+          : '<span class="muted">' + esc(p.decided_at ? 'Decided ' + fmtDate(p.decided_at) : '') + '</span>', 'nolabel') + '</tr>';
     }).join('') + '</tbody></table></div>');
   }
 
@@ -778,9 +817,10 @@
     refreshCounts();
   }
   document.addEventListener('click', async (e) => {
-    const f = e.target.closest('[data-bf],[data-af]');
+    const f = e.target.closest('[data-bf],[data-af],[data-pf]');
     if (f) {
-      if (f.dataset.bf !== undefined) { state.badgeFilter = f.dataset.bf; loadBadges(); } else { state.advertFilter = f.dataset.af; loadAdverts(); }
+      if (f.dataset.pf !== undefined) { state.planFilter = f.dataset.pf; loadPlans(); }
+      else if (f.dataset.bf !== undefined) { state.badgeFilter = f.dataset.bf; loadBadges(); } else { state.advertFilter = f.dataset.af; loadAdverts(); }
       return;
     }
     const btn = e.target.closest('button[data-act]'); if (!btn) { if (state.armed && !e.target.closest('.armed')) disarm(); return; }
@@ -811,6 +851,13 @@
         if (!confirmTwice(btn, 'Confirm: reject')) return;
         const note = ($('bn' + id) || {}).value || '';
         return busy(btn, () => act(() => api('POST', '/api/admin/badges/' + id + '/decision', { action: 'reject', note }), 'Badge request rejected', ['badges']));
+      }
+      case 'plan-approve':
+      case 'plan-reject': {
+        const ok = a === 'plan-approve';
+        if (!confirmTwice(btn, ok ? 'Confirm: payment received' : 'Confirm: reject')) return;
+        const note = ($('pn' + id) || {}).value || '';
+        return busy(btn, () => act(() => api('POST', '/api/admin/plan-requests/' + id + '/decision', { action: ok ? 'approve' : 'reject', note }), ok ? 'Plan approved' : 'Plan request rejected', ['plans']));
       }
       case 'adv-approve': {
         const days = Math.round(num(($('ad' + id) || {}).value));

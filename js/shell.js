@@ -115,7 +115,7 @@
       if (mine !== token) return;
       applyFrame(); // the session is known now: open signed-in pages inside the dashboard
       // Already signed in? The log-in and sign-up screens send you to your dashboard.
-      if (u && (k == "login" || k == "signup" || k == "auth")) location.replace("#/dashboard");
+      if (u && (k == "login" || k == "signup" || k == "auth")) location.replace(parts[1] == "plan" ? "#/dashboard/plan" : "#/dashboard");
     });
   }
   addEventListener("hashchange", route);
